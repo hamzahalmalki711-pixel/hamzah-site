@@ -950,7 +950,7 @@ $('#aiBtn').onclick=aiOpen;
  aiHead();
  if(D.settings.aiOn===false)document.body.classList.add('noai');
  setTimeout(()=>{const t=$('#aiTease');if(t&&!sessionStorage.getItem('hz.tease')&&!$('#chat').classList.contains('on')){t.hidden=false;sessionStorage.setItem('hz.tease','1');setTimeout(()=>t.hidden=true,9000)}},6000);
- if(location.hash&&document.querySelector(location.hash))document.querySelector(location.hash).scrollIntoView();
+ {const _h=decodeURIComponent(location.hash.slice(1)),_e=_h&&document.getElementById(_h);if(_e)_e.scrollIntoView()}
  if(window.claude&&typeof claude.use==='function')claude.use('sample').then(s=>{if(s){S=s}}).catch(()=>{});
 })();
 }
