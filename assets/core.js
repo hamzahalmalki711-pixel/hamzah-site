@@ -91,7 +91,7 @@
     mode: 'local', FONTS, clone,
     esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
     safeUrl: u => /^https:\/\//.test(String(u || '')) ? String(u) : '',
-    safeImg: u => /^(https:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/.test(String(u || '')) ? String(u) : '',
+    safeImg: u => /^(https:\/\/|data:image\/(png|jpe?g|webp|gif);base64,|assets\/[\w\-\/]+\.(webp|png|jpe?g)$)/.test(String(u || '')) ? String(u) : '',
     nf: new Intl.NumberFormat('ar-SA-u-nu-latn', { maximumFractionDigits: 2 }),
     money(n, d) { return HZ.nf.format(n) + ' ' + ((d && d.settings && d.settings.currency) || 'ر.س'); },
 
