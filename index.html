@@ -518,6 +518,58 @@ body.noai .fab .ai,body.noai .tease{display:none!important}
 .m.a{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-end-end-radius:4px}
 .chf{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--paper)}
 @media(max-width:600px){.chat{inset:0;width:100%;height:100%;height:100dvh;border-radius:0;z-index:90;border:0}.chh{padding-top:max(14px,env(safe-area-inset-top))}.chf{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+
+/* ===== product cards v2 ===== */
+.dig .eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 13.5px var(--fb);color:var(--a);margin-bottom:10px}
+.dig .eyebrow .ico{width:18px;height:18px}
+.dtrust{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:10px 22px;color:color-mix(in srgb,#fff 82%,var(--ink));font-size:14.5px}
+.dtrust li{display:inline-flex;align-items:center;gap:7px}.dtrust .ico{width:18px;height:18px;color:var(--a)}
+.covers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;overflow:visible;padding:30px 0 8px}
+.dig .arrows{display:none}
+.pcard{background:var(--paper);color:var(--ink);border-radius:calc(var(--r) + 4px);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 30px -18px rgba(0,0,0,.55);transition:transform .22s cubic-bezier(.2,.7,.3,1),box-shadow .22s}
+.pcard:hover{transform:translateY(-5px);box-shadow:0 22px 44px -20px rgba(0,0,0,.65)}
+.pimg{position:relative;display:block;width:100%;aspect-ratio:5/4;border:0;padding:0;background:color-mix(in srgb,var(--p) 10%,var(--paper));cursor:pointer;overflow:hidden}
+.pimg img{width:100%;height:100%;object-fit:cover;object-position:center 30%;transition:transform .5s cubic-bezier(.2,.7,.3,1)}
+.pcard:hover .pimg img{transform:scale(1.04)}
+.pimg>.ico{width:56px;height:56px;color:var(--p)}
+.pbadge{position:absolute;bottom:12px;right:12px;background:var(--ink);color:#fff;font:700 12.5px var(--fb);padding:6px 11px;border-radius:999px}
+.poff{position:absolute;bottom:12px;left:12px;background:#b42318;color:#fff;font:700 12.5px var(--fb);padding:6px 11px;border-radius:999px}
+.pbody{padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.pmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.pfmt{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--p);background:color-mix(in srgb,var(--p) 9%,var(--paper));padding:4px 9px;border-radius:8px}.pfmt .ico{width:15px;height:15px}
+.pcard h3{font-size:19px;line-height:1.4;margin:0}
+.pcard h3 button{all:unset;cursor:pointer}.pcard h3 button:hover{color:var(--p2)}
+.pcard h3 button:focus-visible{outline:3px solid var(--a);outline-offset:3px;border-radius:4px}
+.pcard p{margin:0;font-size:14.5px;line-height:1.65;color:color-mix(in srgb,var(--ink) 75%,var(--paper));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3.3em}
+.pfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:6px;border-top:1px dashed var(--line)}
+.pcard .pr{font:700 22px var(--fd);display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;color:var(--ink)}
+.pcard .pr .pr-s{opacity:.55;font-size:14px}.pcard .pr .off{display:none}
+.pdl{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#15803d;font-weight:600}.pdl .ico{width:16px;height:16px}
+.pact{display:grid;grid-template-columns:1fr auto;gap:8px}
+.pact .btn{min-height:46px;justify-content:center}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+@media (max-width:980px){.covers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.covers{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:24px 2px 10px;scrollbar-width:none}.covers::-webkit-scrollbar{display:none}.pcard{flex:0 0 82%;scroll-snap-align:center}.dig .arrows{display:flex}}
+@media (prefers-reduced-motion:reduce){.pcard,.pimg img{transition:none}.pcard:hover{transform:none}.pcard:hover .pimg img{transform:none}}
+
+/* ===== reviews v2 ===== */
+.rtrust{margin-top:34px;display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:stretch}
+.hcard{position:relative;overflow:hidden;background:var(--p);color:#fff;border-radius:calc(var(--r) + 6px);padding:30px;display:flex;flex-direction:column;gap:16px}
+.hcard:before{content:"";position:absolute;inset:auto -80px -120px auto;width:300px;height:300px;border-radius:50%;border:2px solid color-mix(in srgb,var(--a) 40%,transparent)}
+.hcard .hk{display:flex;align-items:center;gap:12px}.hcard .hk .hi{width:52px;height:52px;border-radius:14px;background:#fff;color:var(--p);display:grid;place-items:center}.hcard .hk .hi .ico{width:28px;height:28px}
+.hcard .hk b{font:700 22px var(--fd);display:block}.hcard .hk small{color:color-mix(in srgb,#fff 70%,var(--p));font-size:14px}
+.hcard .big{font:700 clamp(24px,3vw,32px)/1.35 var(--fd);margin:0;color:#fff}
+.hcard .stars{font-size:26px;color:var(--a);letter-spacing:3px}
+.hcard p{margin:0;color:color-mix(in srgb,#fff 80%,var(--p));line-height:1.7}
+.hcard .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;position:relative}
+.hcard .btn.line{color:#fff;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#fff 60%,transparent)}
+.rpromise{display:grid;gap:14px}
+.rp{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;display:flex;gap:14px;align-items:flex-start}
+.rp .ri{flex:0 0 42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--a) 22%,var(--paper));color:var(--p);display:grid;place-items:center}.rp .ri .ico{width:22px;height:22px}
+.rp b{display:block;font:700 16.5px var(--fd);margin-bottom:3px}.rp span{color:var(--mute);font-size:14.5px;line-height:1.6}
+.rq img{width:100%;border-radius:10px;margin-top:8px;border:1px solid var(--line)}
+@media (max-width:860px){.rtrust{grid-template-columns:1fr}}
+.mimg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center 30%}
 </style>
 <div class="ov" id="ov"></div>
 <aside class="drawer" id="cart" aria-label="السلة"><div class="dh"><h3>طلبك</h3><button class="x" data-close aria-label="إغلاق">✕</button></div><div class="db" id="cartBody"></div><div class="df" id="cartFoot"></div></aside>
@@ -610,7 +662,16 @@ services:()=>'<section class="sec" id="services"><div class="wrap"><div class="d
 
 digital:()=>{
  const d=items().filter(x=>x.type==='digital');if(!d.length)return'';
- return '<section class="sec dig" id="digital"><div class="wrap"><div class="dig-head"><div><h2>أدوات جاهزة لمنشأتك</h2><p class="lede">قوالب وأنظمة وملفات أستخدمها في شغلي. حوّل المبلغ وارفع الإيصال، وأول ما نعتمده توصلك للتحميل فورًا.</p></div><div class="arrows"><button type="button" data-sc="-1" aria-label="السابق">'+ic('prev')+'</button><button type="button" data-sc="1" aria-label="التالي">'+ic('next')+'</button></div></div><div class="covers" id="covers">'+d.map(x=>{const im=HZ.safeImg(x.img);return '<article class="cover"><div class="art">'+(im?'<img src="'+E(im)+'" alt="" loading="lazy">':ic(/إكسل|نظام|حاسبة|مسير/.test(x.name+x.cat)?'grid':/دليل|خطة/.test(x.name)?'book':'doc'))+'</div>'+(x.badge?'<span class="tag" style="align-self:flex-start">'+E(x.badge)+'</span>':'')+'<h3>'+E(x.name)+'</h3><p>'+E(x.desc)+'</p><div class="ft"><span class="pr">'+priceHTML(x)+'</span><span style="display:flex;gap:6px"><button class="btn sm line" data-open="'+E(x.id)+'">التفاصيل</button><button class="btn sm" data-add="'+E(x.id)+'"><span>أضف</span></button></span></div></article>'}).join('')+'</div>'+(D.settings.sampleNote?'<p class="note">الأسعار مبدئية وقابلة للتعديل.</p>':'')+'</div></section>';
+ const FI={Word:'doc',Excel:'grid',PDF:'book'};
+ return '<section class="sec dig" id="digital"><div class="wrap"><div class="dig-head"><div><span class="eyebrow">'+ic('grid')+'متجر الأدوات الجاهزة</span><h2>أدوات جاهزة لمنشأتك</h2><p class="lede">قوالب وأنظمة أستخدمها في شغلي اليومي. اطلبها على واتساب، وبعد تأكيد الدفع يوصلك الملف مباشرة.</p></div><div class="arrows"><button type="button" data-sc="-1" aria-label="السابق">'+ic('prev')+'</button><button type="button" data-sc="1" aria-label="التالي">'+ic('next')+'</button></div></div>'+
+ '<ul class="dtrust" role="list"><li>'+ic('check')+'ملفات قابلة للتعديل</li><li>'+ic('check')+'متوافقة مع قوى ومدد</li><li>'+ic('check')+'دعم على واتساب بعد الشراء</li></ul>'+
+ '<div class="covers" id="covers">'+d.map(x=>{const im=HZ.safeImg(x.img);const f=x.fmt||'';return '<article class="pcard">'+
+ '<button type="button" class="pimg" data-open="'+E(x.id)+'" aria-label="تفاصيل '+E(x.name)+'">'+(im?'<img src="'+E(im)+'" alt="'+E(x.name)+'" loading="lazy" width="640" height="640">':ic('doc'))+
+ (x.badge?'<span class="pbadge">'+E(x.badge)+'</span>':'')+(hasOff(x)?'<span class="poff">وفّر '+HZ.nf.format(offPct(x))+'٪</span>':'')+'</button>'+
+ '<div class="pbody"><div class="pmeta"><span>'+E(x.cat)+'</span>'+(f?'<span class="pfmt">'+ic(FI[f]||'doc')+E(f)+'</span>':'')+'</div>'+
+ '<h3><button type="button" data-open="'+E(x.id)+'">'+E(x.name)+'</button></h3><p>'+E(x.desc)+'</p>'+
+ '<div class="pfoot"><span class="pr">'+priceHTML(x)+'</span><span class="pdl">'+ic('check')+'تسليم '+E(x.dur||'فوري')+'</span></div>'+
+ '<div class="pact"><button class="btn gold" data-add="'+E(x.id)+'"><span>أضف للطلب</span></button><button class="btn ghost" data-open="'+E(x.id)+'">التفاصيل</button></div></div></article>'}).join('')+'</div>'+(D.settings.sampleNote?'<p class="note">الأسعار مبدئية وقابلة للتعديل.</p>':'')+'</div></section>';
 },
 how:()=>'<section class="sec" id="how"><div class="wrap"><h2>كيف نشتغل</h2><div class="steps">'+D.content.steps.map((s,i)=>'<div class="step rv"><i>'+HZ.nf.format(i+1)+'</i><h3>'+E(s.t)+'</h3><p>'+E(s.d)+'</p></div>').join('')+'</div></div></section>',
 plans:()=>D.plans.length?'<section class="sec" id="plans" style="padding-top:0"><div class="wrap"><h2>باقات شهرية للمنشآت</h2><p class="lede">اشترك وخلّ معاملات منشأتك الشهرية علينا.</p><div class="plans">'+D.plans.map(p=>'<div class="plan'+(p.best?' best':'')+'">'+(p.best?'<span class="tag" style="align-self:flex-start">الأنسب لأغلب المنشآت</span>':'')+'<h3>'+E(p.name)+'</h3><div class="pp">'+HZ.nf.format(+p.price||0)+' <small>'+E(D.settings.currency)+' '+E(p.per)+'</small></div><ul>'+p.features.map(f=>'<li>'+ic('check')+E(f)+'</li>').join('')+'</ul><a class="btn'+(p.best?'':' line')+'" href="'+wa('أبي أشترك في باقة '+p.name)+'">اشترك عبر واتساب</a></div>').join('')+'</div></div></section>':'',
@@ -619,8 +680,9 @@ reviews:()=>{
  const avg=r.length?r.reduce((s,x)=>s+Math.max(1,Math.min(5,+x.stars||5)),0)/r.length:0;
  const st5=n=>'<span class="stars" aria-label="'+n+' من 5">'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>';
  return '<section class="sec rev" id="reviews"><div class="wrap"><div class="rhead rv"><div><h2>وش قالوا عملائي</h2><p class="lede">تقييمات حقيقية من عملاء خلصنا معاملاتهم.</p></div>'+(r.length?'<div class="rsum"><b>'+HZ.nf.format(Math.round(avg*10)/10)+'</b>'+st5(Math.round(avg))+'<span>'+HZ.nf.format(r.length)+' تقييم</span></div>':'')+'</div>'+
- (r.length?'<div class="rgrid">'+r.map(x=>{const n=Math.max(1,Math.min(5,+x.stars||5));return '<figure class="rq rv">'+st5(n)+'<p>'+E(x.text)+'</p><footer><span class="who"><b>'+E(x.name||'عميل')+'</b>'+(x.service?'<small>'+E(x.service)+'</small>':'')+'</span>'+(x.src==='حراج'?'<span class="vb">من حراج</span>':x.verified?'<span class="vb ok">✓ عميل موثّق</span>':'')+'</footer></figure>'}).join('')+'</div>':'')+
- (h?'<div class="haraj rv"><div><b>حاصل على تقييمات كثيرة في حراج</b><span>شوفها بنفسك، أو قيّم تجربتك بعد طلبك من "تتبع طلبك"</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn gold" href="'+E(h)+'">افتح تقييمات حراج</a><button class="btn line" type="button" data-go="track" style="color:#fff">قيّم تجربتك</button></div></div>':'')+'</div></section>';
+ (r.length?'<div class="rgrid">'+r.map(x=>{const n=Math.max(1,Math.min(5,+x.stars||5));return '<figure class="rq rv">'+st5(n)+'<p>'+E(x.text)+'</p>'+(HZ.safeImg(x.img)?'<img src="'+E(HZ.safeImg(x.img))+'" alt="لقطة التقييم" loading="lazy">':'')+'<footer><span class="who"><b>'+E(x.name||'عميل')+'</b>'+(x.service?'<small>'+E(x.service)+'</small>':'')+'</span>'+(x.src==='حراج'?'<span class="vb">من حراج</span>':x.verified?'<span class="vb ok">✓ عميل موثّق</span>':'')+'</footer></figure>'}).join('')+'</div>':'')+
+ '<div class="rtrust"><div class="hcard rv"><div class="hk"><span class="hi">'+ic('haraj')+'</span><span><b>تقييماتي في حراج</b><small>حساب موثّق بتعاملات حقيقية</small></span></div><p class="big">عملائي هم أفضل من يتكلم عني</p><span class="stars" aria-hidden="true">★★★★★</span><p>كل تقييم في حراج كتبه عميل بعد ما خلصنا معاملته. ادخل وشوفها بنفسك قبل ما تطلب.</p><div class="row">'+(h?'<a class="btn gold" href="'+E(h)+'" target="_blank" rel="noopener">شوف التقييمات في حراج</a>':'')+'<button class="btn line" type="button" data-go="track">قيّم تجربتك</button></div></div>'+
+ '<div class="rpromise"><div class="rp rv"><span class="ri">'+ic('check')+'</span><div><b>السعر واضح قبل أي خطوة</b><span>نوضح لك الرسوم والأتعاب والمدة، وما نبدأ إلا بموافقتك.</span></div></div><div class="rp rv"><span class="ri">'+ic('shield')+'</span><div><b>ما نطلب كلمات مرورك</b><span>نشتغل عن طريق التفويض الرسمي، وما نطلب رموز التحقق أبدًا.</span></div></div><div class="rp rv"><span class="ri">'+ic('wa')+'</span><div><b>تتابع طلبك خطوة بخطوة</b><span>نحدثك على واتساب في كل مرحلة لين تخلص معاملتك.</span></div></div></div></div>'+'</div></section>';
 },
 
 about:()=>{const ph=HZ.safeImg(D.brand.photo);return '<section class="sec about" id="about"><div class="wrap"><div class="port">'+(ph?'<img src="'+E(ph)+'" alt="'+E(D.brand.owner)+'">':'<span class="mono">'+E((D.brand.owner||'ح').trim().charAt(0))+'</span>')+(D.content.years?'<div class="yrs"><b>+'+E(D.content.years)+'</b><span>سنوات خبرة</span></div>':'')+'<div class="cap"><b>'+E(D.brand.owner)+'</b>معقّب ومستشار معاملات</div></div><div><h2>'+E(D.content.aboutTitle)+'</h2><p class="lede">'+E(D.content.aboutText)+'</p><ul class="points">'+D.content.aboutPoints.map(p=>'<li>'+ic('check')+E(p)+'</li>').join('')+'</ul><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="'+wa()+'">كلمني على واتساب</a>'+[['tiktok','تيك توك',D.contact.tiktok],['ch','قناة الواتساب',D.contact.channel],['yt','يوتيوب',D.contact.youtube],['x','إكس',D.contact.x]].filter(l=>HZ.safeUrl(l[2])).map(l=>'<a class="btn line" href="'+E(l[2])+'">'+ic(l[0])+l[1]+'</a>').join('')+'</div></div></div></section>'},
