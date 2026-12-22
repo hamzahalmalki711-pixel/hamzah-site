@@ -31,8 +31,21 @@ export function makeObj({ redis, P, json, ORD }) {
   const newRec = () => randomBytes(8).toString('hex').toUpperCase().replace(/(.{4})(?=.)/g, '$1-');
   const paid = o => !!o && PAID.includes(o.status) && (o.items || []).some(l => l.id === ITEM);
   // مفعّل إذا ارتبط حسابه بطلب معتمد. لو انحذف الطلب من اللوحة يبقى مفعّل، ولو انلغى يوقف
-  const active = async u => { if (!u.act) return false; const o = await ORD.get(u.act); return !o || paid(o); };
-  const pub = async u => ({ name: u.name, phone: u.phone, active: await active(u) });
+  // التفعيل بيد صاحب المنصة: يتفعّل الحساب لما يعتمد حوالة طلب المنصة، أو يفعّله يدويًا من صفحة الاشتراكات.
+  // man: 'on' تفعيل يدوي، 'off' إيقاف يدوي يغلب كل شي
+  const active = async u => { if (u.man === 'off') return false; if (u.man === 'on') return true; if (!u.act) return false; const o = await ORD.get(u.act); return !o || paid(o); };
+  // يربط الحساب بأول طلب منصة معتمد بنفس الجوال وما هو مربوط بحساب ثاني
+  async function link(u) {
+    if (u.act || u.man === 'off') return u;
+    const all = ORD.all ? await ORD.all() : [];
+    for (const o of all) {
+      if (!paid(o) || phoneOf(o.phone) !== u.phone) continue;
+      const own = K + 'o:' + o.no; if (!(await redis('SET', own, u.phone, 'NX')) && (await redis('GET', own)) !== u.phone) continue;
+      u.act = o.no; u.actAt = new Date().toISOString(); await putU(u); break;
+    }
+    return u;
+  }
+  const pub = async u => ({ name: u.name, phone: u.phone, active: await active(await link(u)) });
   const passBad = p => typeof p !== 'string' || p.length < 8 || p.length > 100;
 
   async function ai(u, b) {
@@ -54,7 +67,47 @@ export function makeObj({ redis, P, json, ORD }) {
     } catch (e) { return json({ error: 'timeout', code: 'failed' }, 504); } finally { clearTimeout(t); }
   }
 
-  return async function obj(request, act) {
+  // ===== لوحة الإدارة: الاشتراكات (يتحقق index.js من جلسة المدير قبل الاستدعاء) =====
+  async function phones() {
+    let list = (await redis('SMEMBERS', K + 'users')) || [];
+    if (!(await redis('GET', K + 'users:indexed'))) {          // أول مرة: نجمع الحسابات القديمة في الفهرس
+      let cur = '0', n = 0;
+      do { const r = await redis('SCAN', cur, 'MATCH', K + 'u:*', 'COUNT', '500'); cur = String(r[0]); for (const k of r[1] || []) { const ph = k.slice((K + 'u:').length); await redis('SADD', K + 'users', ph); list.push(ph); } } while (cur !== '0' && ++n < 50);
+      await redis('SET', K + 'users:indexed', '1'); list = [...new Set(list)];
+    }
+    return list;
+  }
+  async function admin(request, act) {
+    const m = request.method;
+    if (act === 'subs' && m === 'GET') {
+      const subs = [];
+      for (const ph of await phones()) {
+        const u = await getU(ph); if (!u) continue; await link(u);
+        const o = u.act ? await ORD.get(u.act) : null;
+        subs.push({ name: u.name, phone: u.phone, at: u.at, act: u.act || '', actAt: u.actAt || '', man: u.man || '', active: await active(u),
+          order: o ? { no: o.no, status: o.status, paidAt: o.paidAt || '', total: o.total } : null, cases: +(await redis('HLEN', K + 'c:' + u.phone)) || 0 });
+      }
+      const all = ORD.all ? await ORD.all() : [], mine = new Set(subs.map(x => x.phone));
+      const pending = all.filter(o => (o.items || []).some(l => l.id === ITEM) && ['new', 'pay', 'verify'].includes(o.status))
+        .map(o => ({ no: o.no, name: o.name, phone: o.phone, status: o.status, at: o.at, total: o.total, receipt: o.receipt ? { fid: o.receipt.fid, type: o.receipt.type } : null, account: mine.has(phoneOf(o.phone)) }));
+      return json({ subs: subs.sort((a, b) => (a.at < b.at ? 1 : -1)), pending });
+    }
+    if (act === 'set' && m === 'POST') {                 // تفعيل أو إيقاف يدوي، أو رجوع للتفعيل حسب الطلب
+      let b = {}; try { b = (await request.json()) || {}; } catch {}
+      const u = await getU(phoneOf(b.phone)); if (!u) return json({ error: 'ما فيه حساب بهذا الرقم' }, 404);
+      u.man = b.on === true ? 'on' : b.on === false ? 'off' : undefined; if (u.man === 'on' && !u.actAt) u.actAt = new Date().toISOString();
+      await putU(u); await link(u); return json({ ok: true, active: await active(u) });
+    }
+    if (act === 'sync' && m === 'POST') {                // بعد اعتماد الحوالة: يفعّل حساب صاحب الطلب فورًا إذا عنده حساب
+      let b = {}; try { b = (await request.json()) || {}; } catch {}
+      const u = await getU(phoneOf(b.phone)); if (!u) return json({ ok: true, account: false });
+      if (u.man === 'off') { u.man = undefined; await putU(u); }
+      await link(u); return json({ ok: true, account: true, active: await active(u) });
+    }
+    return json({ error: 'غير متاح' }, 404);
+  }
+
+  const handler = async function obj(request, act) {
     const m = request.method, url = new URL(request.url);
     if (m !== 'GET') {                                    // الطلبات من نفس الموقع فقط
       const o = request.headers.get('origin'); let h = ''; try { h = new URL(o).host; } catch {}
@@ -73,6 +126,7 @@ export function makeObj({ redis, P, json, ORD }) {
       if (await hit('reg:' + ip, 10, 3600)) return json({ error: 'محاولات كثيرة، جرّب بعد ساعة' }, 429);
       const salt = randomBytes(16).toString('hex'), rec = newRec();
       const u = { name, phone: ph, salt, hash: hash(b.pass, salt), rec: sha(rec), sv: 1, at: new Date().toISOString() };
+      await redis('SADD', K + 'users', ph);
       if (!(await redis('SET', K + 'u:' + ph, JSON.stringify(u), 'NX'))) return json({ error: 'فيه حساب بهذا الرقم، سجّل دخولك' }, 409);
       return withCookie({ user: await pub(u), recovery: rec }, await open(u), TTL);
     }
@@ -127,4 +181,6 @@ export function makeObj({ redis, P, json, ORD }) {
     if (act === 'ai' && m === 'POST') return (await active(u)) ? ai(u, b) : json({ error: 'فعّل المنصة أولًا', code: 'locked' }, 402);
     return json({ error: 'غير متاح' }, 404);
   };
+  handler.admin = admin;
+  return handler;
 }

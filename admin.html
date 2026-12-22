@@ -300,6 +300,7 @@ tr.pay td{background:#f3faf6}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 .pill.st-pay{background:#fbefd9;color:#8a5a00}.pill.st-verify{background:#fde2d8;color:#a33a12}.pill.st-paid{background:#d9f0e4;color:var(--ok)}
 .ord.hot{box-shadow:0 0 0 2px #f0b39b}
+.sbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.sbg>div{background:var(--bg);border-radius:10px;padding:8px 10px;display:grid;gap:2px}.sbg small{color:var(--mute);font-size:12px}.sbg b{font-size:14px;overflow-wrap:anywhere}.ph input,.ph select{max-width:220px}
 .rcpt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fff7f2;border-radius:10px;padding:10px 12px;font-size:14px}
 .rcpt b{flex:1}
 .flist{display:grid;gap:6px}.fi{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px}.fi span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fi small{color:var(--mute)}
@@ -399,9 +400,9 @@ const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 function setP(o,p,v){const k=p.split('.');const last=k.pop();const t=k.reduce((a,x)=>a[x],o);t[last]=v}
 
 /* ---------- tabs ---------- */
-const TABS=[['home','الرئيسية'],['fu','المتابعة والتذكير'],['ai','المستشارين الأذكياء'],['orders','الطلبات'],['items','الخدمات والمنتجات'],['cats','التصنيفات'],['content','النصوص والهوية'],['sections','أقسام الصفحة'],['design','الألوان والخطوط'],['plans','الباقات'],['mkt','التسويق والعملاء'],['fin','المالية والمحاسبة'],['reviews','التقييمات'],['faq','الأسئلة الشائعة'],['settings','التواصل والإعدادات'],['backup','نسخ احتياطي']];
-const TICO={home:'home',orders:'bag',items:'box',cats:'tag',plans:'layers',reviews:'star',mkt:'mega',fu:'bell',chat:'chat',ai:'spark',fin:'wallet',content:'text',sections:'grid',design:'palette',faq:'help',settings:'gear',backup:'save'};
-const GROUPS=[['',['home','orders','fu']],['المتجر',['items','cats','plans','reviews']],['التسويق والعملاء',['mkt','ai']],['المالية',['fin']],['تصميم الموقع',['content','sections','design','faq']],['النظام',['settings','backup']]];
+const TABS=[['home','الرئيسية'],['fu','المتابعة والتذكير'],['ai','المستشارين الأذكياء'],['orders','الطلبات'],['subs','اشتراكات المنصة'],['items','الخدمات والمنتجات'],['cats','التصنيفات'],['content','النصوص والهوية'],['sections','أقسام الصفحة'],['design','الألوان والخطوط'],['plans','الباقات'],['mkt','التسويق والعملاء'],['fin','المالية والمحاسبة'],['reviews','التقييمات'],['faq','الأسئلة الشائعة'],['settings','التواصل والإعدادات'],['backup','نسخ احتياطي']];
+const TICO={home:'home',orders:'bag',subs:'star',items:'box',cats:'tag',plans:'layers',reviews:'star',mkt:'mega',fu:'bell',chat:'chat',ai:'spark',fin:'wallet',content:'text',sections:'grid',design:'palette',faq:'help',settings:'gear',backup:'save'};
+const GROUPS=[['',['home','orders','subs','fu']],['المتجر',['items','cats','plans','reviews']],['التسويق والعملاء',['mkt','ai']],['المالية',['fin']],['تصميم الموقع',['content','sections','design','faq']],['النظام',['settings','backup']]];
 const BNAV=['home','orders','fu','mkt'];
 const tName=k=>(TABS.find(t=>t[0]===k)||[k,k])[1];
 function side(){
@@ -484,10 +485,48 @@ after.orders=()=>{$('#oX').onclick=()=>xlsxDown('الطلبات.xlsx',[{name:'ا
   const v=t.closest('[data-ovr]');if(v){const o=orders.find(x=>x.no===v.dataset.ovr);viewFile(o.receipt.fid,'إيصال '+o.no,o.receipt.type);return}
   const oi=t.closest('[data-oinv]');if(oi){const o=orders.find(x=>x.no===oi.dataset.oinv);if(o)await invFromOrder(o);return}
   const oc=t.closest('[data-ocost]');if(oc){const o=orders.find(x=>x.no===oc.dataset.ocost);if(o){await finLoad();orderCostForm(o)}return}
-  const ap=t.closest('[data-oapp]');if(ap){const o=await upd(ap.dataset.oapp,{status:'paid',note:'تم اعتماد الحوالة'},'تم اعتماد الحوالة');if(o){const hasDig=(o.items||[]).some(l=>{const it=D.items.find(x=>x.id===l.id);return it&&it.type==='digital'});window.open(waTo(o,'هلا '+o.name+'، تم اعتماد حوالتك لطلب '+o.no+' ✅'+(hasDig?'\nملفاتك جاهزة للتحميل الحين من "تتبع طلبك" في الموقع برقم الطلب وآخر ٤ أرقام من جوالك.':'\nفريق حمزة بدأ على طلبك وبنبلغك أول بأول.')+(o.tok?'\nتابع طلبك من هنا: '+location.origin+location.pathname.replace(/admin\.html$/,'index.html')+'#track-'+o.no+'-'+o.tok:'')),'_blank')}return}
+  const ap=t.closest('[data-oapp]');if(ap){const o=await upd(ap.dataset.oapp,{status:'paid',note:'تم اعتماد الحوالة'},'تم اعتماد الحوالة');if(o&&(o.items||[]).some(l=>l.id==='d07'))objSync(o.phone);if(o){const hasDig=(o.items||[]).some(l=>{const it=D.items.find(x=>x.id===l.id);return it&&it.type==='digital'});window.open(waTo(o,'هلا '+o.name+'، تم اعتماد حوالتك لطلب '+o.no+' ✅'+(hasDig?'\nملفاتك جاهزة للتحميل الحين من "تتبع طلبك" في الموقع برقم الطلب وآخر ٤ أرقام من جوالك.':'\nفريق حمزة بدأ على طلبك وبنبلغك أول بأول.')+(o.tok?'\nتابع طلبك من هنا: '+location.origin+location.pathname.replace(/admin\.html$/,'index.html')+'#track-'+o.no+'-'+o.tok:'')),'_blank')}return}
   const rj=t.closest('[data-orej]');if(rj){if(await ask('ترفض الإيصال وترجع الطلب لـ"بانتظار التحويل"؟'))upd(rj.dataset.orej,{status:'pay',note:'الإيصال غير واضح أو المبلغ غير مطابق، ارفع الإيصال الصحيح'},'رجع الطلب لانتظار التحويل');return}
   const as=t.closest('[data-oask]');if(as){const no=as.dataset.oask,inp=$('[data-odue="'+no+'"]'),v2=+inp.value;if(!(v2>0)){toast('اكتب المبلغ');return}const o=await upd(no,{due:v2,status:'pay',note:'المبلغ المطلوب '+HZ.money(v2,D)+'. حوّل وارفع الإيصال من صفحة التتبع'},'تم طلب التحويل');if(o)window.open(waTo(o,'هلا '+o.name+'، تكلفة طلبك '+o.no+': '+HZ.money(v2,D)+'.\nتقدر تحوّل وترفع الإيصال من "تتبع طلبك" في الموقع.'+(o.tok?'\n'+location.origin+location.pathname.replace(/admin\.html$/,'index.html')+'#track-'+o.no+'-'+o.tok:'')),'_blank');return}
   const b2=t.closest('[data-odel]');if(b2&&await ask('تحذف الطلب '+b2.dataset.odel+'؟')){try{await HZ.updateOrder(KEY,b2.dataset.odel,{_delete:true});orders=orders.filter(o=>o.no!==b2.dataset.odel);draw();side()}catch(err){toast('فشل الحذف')}}};
+};
+
+/* ===== اشتراكات منصة الاعتراض: التفعيل بيدك بعد الحوالة ===== */
+let SUBS=null;
+const OBJ_ITEM='d07',objURL=()=>location.origin+'/objection';
+const fmtD=d=>d?new Date(d).toLocaleDateString('ar-SA-u-nu-latn',{dateStyle:'medium'}):'—';
+async function objApi(path,body){const r=await fetch('/api/obj/admin/'+path,body?{method:'POST',headers:{'content-type':'application/json','x-admin-key':KEY},body:JSON.stringify(body)}:{headers:{'x-admin-key':KEY},cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
+const objSync=ph=>objApi('sync',{phone:ph}).catch(()=>{});
+const subSt=s=>s.man==='off'?['موقوف','st-cancel']:s.active?['مفعّل','st-done']:['غير مفعّل','st-pay'];
+V.subs=()=>'<div id="sbW"><div id="sbK" class="kpis"></div><div id="sbMsg"></div>'+
+ '<div class="panel"><div class="ph"><h3>طلبات المنصة بانتظار اعتمادك</h3><button class="btn sec" id="sbR">تحديث</button></div><p class="hint" style="margin:-6px 0 12px">العميل يطلب المنصة ويحوّل ويرفع الإيصال. افتح الإيصال وتأكد من الحوالة: <b>قبول</b> يفعّل منصته على طول، و<b>رفض</b> يرجع له الطلب عشان يرفع إيصال صحيح.</p><div class="list" id="sbP"><p class="hint">جاري التحميل…</p></div></div>'+
+ '<div class="panel"><div class="ph"><h3>كل المشتركين</h3><input id="sbQ" type="search" placeholder="ابحث بالاسم أو الجوال"><select id="sbF"><option value="">الكل</option><option value="on">مفعّل</option><option value="no">غير مفعّل</option><option value="off">موقوف</option></select></div><div class="list" id="sbL"><p class="hint">جاري التحميل…</p></div></div></div>';
+after.subs=()=>{
+ const draw=()=>{const S=SUBS||{subs:[],pending:[]},subs=S.subs||[],pend=S.pending||[];
+  const on=subs.filter(s=>s.active).length,wait=pend.filter(p=>p.status==='verify').length,rev=subs.filter(s=>s.active&&s.order).reduce((a,s)=>a+(+s.order.total||0),0);
+  $('#sbK').innerHTML=kp(subs.length,'حسابات المنصة')+kp(on,'مشتركين مفعّلين','k-ok')+kp(wait,'إيصالات تنتظرك',wait?'k-a':'')+kp(HZ.money(rev,D),'إيرادات الاشتراكات','k-p');
+  $('#sbP').innerHTML=pend.length?pend.map(p=>'<div class="ord'+(p.status==='verify'?' hot':'')+'"><div class="h"><b>'+E(p.no)+'</b><span class="pill st-'+E(p.status)+'">'+E(HZ.STATUS[p.status]||p.status)+'</span><span class="pill">'+E(fmtD(p.at))+'</span><span style="margin-inline-start:auto;font-weight:700">'+HZ.money(+p.total||0,D)+'</span></div><div><b>'+E(p.name)+'</b> · <span dir="ltr">'+E(p.phone)+'</span> '+(p.account?'<span class="pill st-done">مسجّل في المنصة</span>':'<span class="pill">ما سجّل في المنصة للحين</span>')+'</div>'+
+   (p.receipt&&p.status==='verify'?'<div class="rcpt"><b>إيصال التحويل مرفوع</b><button class="btn sec" data-sbv="'+E(p.no)+'">عرض الإيصال</button><button class="btn" data-sbok="'+E(p.no)+'">قبول وتفعيل</button><button class="btn danger" data-sbno="'+E(p.no)+'">رفض</button></div>'
+   :'<div class="tbar" style="margin:0"><span class="hint" style="flex:1 1 100%">'+(p.receipt?'رفضت إيصاله، ينتظر يرفع إيصال جديد.':'ما رفع الإيصال للحين.')+'</span><a class="btn sec" target="_blank" rel="noopener" href="'+E(waTo(p,'هلا '+p.name+'، طلبك '+p.no+' لمنصة اعتراض المخالفات بانتظار التحويل. حوّل وارفع الإيصال من "تتبع طلبك" في الموقع، ونفعّل منصتك أول ما نتأكد.'))+'">'+ic('wa')+'ذكّره بالتحويل</a><button class="btn sec" data-sbok="'+E(p.no)+'">قبول بدون إيصال</button></div>')+'</div>').join(''):'<p class="hint">ما فيه طلبات تنتظر.</p>';
+  const q=($('#sbQ').value||'').trim(),f=$('#sbF').value;
+  const L=subs.filter(s=>(!q||(s.name+s.phone).includes(q))&&(!f||(f==='on'&&s.active)||(f==='off'&&s.man==='off')||(f==='no'&&!s.active&&s.man!=='off')));
+  $('#sbL').innerHTML=L.length?L.map(s=>{const[t,c]=subSt(s);return '<div class="ord"><div class="h"><b>'+E(s.name)+'</b><span class="pill '+c+'">'+t+'</span>'+(s.man==='on'?'<span class="pill">تفعيل يدوي</span>':'')+'<span class="pill" dir="ltr">'+E(s.phone)+'</span></div><div class="sbg">'+
+   [['سجّل في المنصة',fmtD(s.at)],['تاريخ التفعيل',s.actAt?fmtD(s.actAt):(s.active&&s.order&&s.order.paidAt?fmtD(s.order.paidAt):'—')],['طلب الاشتراك',s.act||'—'],['حالة الطلب',s.order?(HZ.STATUS[s.order.status]||s.order.status):'—'],['المبلغ',s.order?HZ.money(+s.order.total||0,D):'—'],['القضايا المحفوظة',String(s.cases)]].map(([a,b])=>'<div><small>'+a+'</small><b>'+E(b)+'</b></div>').join('')+'</div><div class="tbar" style="margin:0">'+
+   (s.active?'<button class="btn danger" data-sboff="'+E(s.phone)+'">إيقاف المنصة</button>':'<button class="btn" data-sbon="'+E(s.phone)+'">تفعيل المنصة</button>')+(s.man?'<button class="btn sec" data-sbauto="'+E(s.phone)+'">رجوع للتفعيل حسب الحوالة</button>':'')+
+   '<a class="btn sec" target="_blank" rel="noopener" href="'+E(waTo(s,'هلا '+s.name+'، '))+'">'+ic('wa')+'واتساب</a></div></div>'}).join(''):'<p class="hint">ما فيه مشتركين'+(q||f?' بهذا البحث':' للحين')+'.</p>'};
+ const load=async()=>{try{SUBS=await objApi('subs');draw()}catch(e){$('#sbL').innerHTML=$('#sbP').innerHTML='<p class="hint">تعذر التحميل: '+E(e.message)+'</p>'}};
+ const say=(o,ok)=>{$('#sbMsg').innerHTML='<div class="rcpt" style="margin-bottom:14px"><b>'+(ok?'تم القبول وتفعيل منصة ':'تم رفض إيصال ')+E(o.name)+'</b><a class="btn" target="_blank" rel="noopener" href="'+E(waTo(o,ok?'هلا '+o.name+'، تم اعتماد حوالتك لطلب '+o.no+' ✅\nتفعّلت لك منصة اعتراض المخالفات.\nادخل وسجّل برقم جوالك '+o.phone+':\n'+objURL():'هلا '+o.name+'، إيصال طلبك '+o.no+' ما قدرنا نعتمده (غير واضح أو المبلغ غير مطابق).\nارفع الإيصال الصحيح من "تتبع طلبك" في الموقع، ونفعّل منصتك أول ما نتأكد.'))+'">'+ic('wa')+'أرسل له على الواتساب</a></div>'};
+ $('#sbR').onclick=async()=>{await load();toast('تم التحديث')};$('#sbQ').oninput=draw;$('#sbF').onchange=draw;
+ $('#sbW').onclick=async e=>{const t=e.target;
+  const v=t.closest('[data-sbv]');if(v){const p=SUBS.pending.find(x=>x.no===v.dataset.sbv);if(p&&p.receipt)viewFile(p.receipt.fid,'إيصال '+p.no,p.receipt.type);return}
+  const ok=t.closest('[data-sbok]');if(ok){const p=SUBS.pending.find(x=>x.no===ok.dataset.sbok);if(!p||!await ask('تقبل حوالة '+p.name+' وتفعّل له المنصة؟'))return;
+   try{await HZ.updateOrder(KEY,p.no,{status:'paid',note:'تم اعتماد الحوالة وتفعيل منصة الاعتراض'});await objSync(p.phone);const o=orders.find(x=>x.no===p.no);if(o)o.status='paid';side();await load();say(p,true);toast('تفعّلت المنصة')}catch(err){toast('فشل: '+err.message)}return}
+  const no=t.closest('[data-sbno]');if(no){const p=SUBS.pending.find(x=>x.no===no.dataset.sbno);if(!p||!await ask('ترفض إيصال '+p.name+'؟ يرجع الطلب لانتظار التحويل ويرفع إيصال جديد.'))return;
+   try{await HZ.updateOrder(KEY,p.no,{status:'pay',note:'الإيصال غير واضح أو المبلغ غير مطابق، ارفع الإيصال الصحيح'});const o=orders.find(x=>x.no===p.no);if(o)o.status='pay';side();await load();say(p,false);toast('تم الرفض')}catch(err){toast('فشل: '+err.message)}return}
+  const st=t.closest('[data-sbon],[data-sboff],[data-sbauto]');if(st){const ph=st.dataset.sbon||st.dataset.sboff||st.dataset.sbauto,on=st.dataset.sbon?true:st.dataset.sboff?false:null;
+   if(on===false&&!await ask('توقف منصة هذا العميل؟ ما يقدر يحفظ قضايا ولا يطلع مذكرات لين ترجع تفعّلها.'))return;
+   try{await objApi('set',{phone:ph,on});await load();toast(on===true?'تفعّلت المنصة':on===false?'توقفت المنصة':'رجعت حسب الحوالة')}catch(err){toast('فشل: '+err.message)}}};
+ draw();load();
 };
 
 V.items=()=>'<div class="tbar"><select id="iT"><option value="">الكل</option><option value="service">الخدمات</option><option value="digital">المنتجات الرقمية</option></select><select id="iC"><option value="">كل التصنيفات</option>'+D.categories.map(c=>'<option>'+E(c)+'</option>').join('')+'</select><input id="iQ" type="search" placeholder="ابحث"><button class="btn" id="iAdd">'+ic('plus')+'إضافة</button></div><div class="list" id="iL"></div>';

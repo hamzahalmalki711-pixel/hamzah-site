@@ -309,6 +309,10 @@ async function handle(request) {
   }
   if (name === 'orders' && M === 'POST' && await limited('ord:' + ip, 10, 3600)) return json({ error: 'طلبات كثيرة، جرّب بعد ساعة' }, 429);
   if (name === 'wa') return json({ configured: false, connected: false, chats: [], messages: [], now: Date.now() });
+  if (name === 'obj' && parts[1] === 'admin') {          // صفحة الاشتراكات في لوحة الإدارة
+    if (!(await sessOk(ak || ''))) return json({ error: 'unauthorized' }, 401);
+    try { return await obj.admin(request, parts[2] || ''); } catch (e) { console.error(e); return json({ error: 'خطأ في الخادم، حاول مرة ثانية' }, 500); }
+  }
   if (name === 'obj') { try { return await obj(request, parts[1] || ''); } catch (e) { console.error(e); return json({ error: 'خطأ في الخادم، حاول مرة ثانية' }, 500); } }
   if (name === 'session') return sessionRoute(request);
   if (name === 'push') return pushRoute(request);
