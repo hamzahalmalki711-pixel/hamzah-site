@@ -13,6 +13,7 @@ import * as files from '../cf/api/files.js';
 import * as download from '../cf/api/download.js';
 import * as reviews from '../cf/api/reviews.js';
 import * as fin from '../cf/api/fin.js';
+import { makeObj, ITEM as OBJ_ITEM } from '../cf/api/_obj.js';
 
 const ROUTES = { site, login, orders, receipt, files, download, reviews, fin };
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -34,8 +35,23 @@ function defaults() {
   try { const w = {}; vm.runInNewContext(readFileSync(new URL('../assets/data.js', import.meta.url), 'utf8'), { window: w }); DEF = JSON.stringify(w.HZ_DEFAULT || null); } catch (e) { DEF = 'null'; }
   return DEF;
 }
+// يضيف منتج منصة الاعتراض للمتجر المحفوظ مرة واحدة فقط. بعدها التعديل والحذف من لوحة الإدارة عادي ولا يرجع.
+let seeded = false;
+async function seedObj(v) {
+  if (seeded || v == null) return v;
+  try {
+    const d = JSON.parse(defaults()), it = d && d.items.find(x => x.id === OBJ_ITEM); if (!it) return v;
+    if (!(await redis('SET', P + 'obj:seeded', '1', 'NX'))) { seeded = true; return v; }
+    seeded = true; const s = JSON.parse(v);
+    if ( !Array.isArray(s.items) || s.items.some(x => x.id === OBJ_ITEM)) return v;
+    await redis('SET', P + 'site:before-obj', v);
+    const i = s.items.findIndex(x => x.type === 'digital'); s.items.splice(i < 0 ? s.items.length : i, 0, it);
+    if (Array.isArray(s.categories) && !s.categories.includes(it.cat)) s.categories.push(it.cat);
+    const n = JSON.stringify(s); await redis('SET', P + 'site', n); return n;
+  } catch (e) { console.error('seed', e); return v; }
+}
 const HZ = {
-  get: async k => { const v = await redis('GET', P + k); return v == null && k === 'site' ? (defaults() === 'null' ? null : defaults()) : v; },
+  get: async k => { let v = await redis('GET', P + k); if (k === 'site') v = await seedObj(v); return v == null && k === 'site' ? (defaults() === 'null' ? null : defaults()) : v; },
   put: (k, v, o) => {
     if (v instanceof ArrayBuffer || ArrayBuffer.isView(v))     // small files (receipts, products) when Blob is not connected
       return redis('SET', P + k, JSON.stringify({ b64: Buffer.from(v instanceof ArrayBuffer ? v : v.buffer).toString('base64'), meta: (o && o.metadata) || {} }));
@@ -231,12 +247,14 @@ async function leadRoute(request) {
   return json({ error: 'method not allowed' }, 405);
 }
 
+const obj = makeObj({ redis, P, json, ORD });   // منصة اعتراض المخالفات
 async function handle(request) {
   if (!R_URL || !R_TOK) return json({ error: 'storage not connected' }, 503);
   const url = new URL(request.url);
   const parts = url.pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean);
   const name = parts[0] || '';
   if (name === 'wa') return json({ configured: false, connected: false, chats: [], messages: [], now: Date.now() });
+  if (name === 'obj') { try { return await obj(request, parts[1] || ''); } catch (e) { console.error(e); return json({ error: 'خطأ في الخادم، حاول مرة ثانية' }, 500); } }
   if (name === 'session') return sessionRoute(request);
   if (name === 'push') return pushRoute(request);
   if (name === 'advisor') return advisorRoute(request);

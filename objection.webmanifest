@@ -1,0 +1,13 @@
+{
+  "name": "منصة اعتراض المخالفات", "short_name": "اعتراض", "description": "اعرف مهلتك ومسارك، وجهّز مذكرة اعتراضك وتابعها",
+  "id": "/objection", "start_url": "/objection?src=app", "scope": "/objection", "display": "standalone", "orientation": "any", "dir": "rtl", "lang": "ar",
+  "background_color": "#123d32", "theme_color": "#123d32",
+  "icons": [
+    { "src": "/objection/icons/192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/objection/icons/512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/objection/icons/maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "مخالفة جديدة", "url": "/objection?src=app#new" }, { "name": "المستشار", "url": "/objection?src=app#ai" }, { "name": "قضاياي", "url": "/objection?src=app#cases" }
+  ]
+}
