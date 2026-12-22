@@ -28,7 +28,8 @@
     if (/iP(hone|ad|od)/.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] });
     const u = URL.createObjectURL(data), a = document.createElement('a'); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4);
   } };
-  window.claude = { use: async n => { if (!['db', 'sample', 'downloads'].includes(n)) return null; await signed; return { db, sample, downloads }[n]; } };
+  window.claude = { use: async n => { if (!['db', 'sample', 'downloads'].includes(n)) return null; await signed; if (n === 'sample' && !(await ai)) return null; return { db, sample, downloads }[n]; } };
+  const ai = fetch('/api/obj/status').then(r => r.json()).then(j => !!j.ai, () => false); let hasAi = false; ai.then(v => { hasAi = v; });
 
   const css = `#buy{border:0;border-radius:var(--r);background:var(--bg);color:var(--ink);padding:22px;width:min(94vw,460px);max-height:90vh;overflow:auto}#buy[open]{display:grid;gap:14px}#buy::backdrop{background:#0b1814b3}#buy form{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:14px}#gate{position:fixed;inset:0;z-index:50;overflow:auto;background:var(--p);color:#fff;display:grid;align-items:center}#gate .wrap{display:grid;gap:26px;padding-block:32px;width:100%;align-items:center}#gate h2{font-size:clamp(32px,7vw,52px);line-height:1.3}#gate .lead{color:#d3dfd9;font-size:17.5px;max-width:44ch;margin-top:10px}#gate .hey{color:var(--a);font-weight:600}#gate form{background:var(--bg);color:var(--ink);border-radius:var(--r);padding:22px;display:grid;gap:14px}#gate .segm{display:flex;margin:0}#gate .segm button{flex:1}#gate .er{color:var(--hot);font-weight:600}#gate .lk{border:0;background:none;min-height:44px;justify-self:start;padding:0;text-decoration:underline;text-underline-offset:4px}#gate .code{font:700 22px/1.6 ui-monospace,Menlo,monospace;direction:ltr;text-align:center;background:var(--soft);border-radius:11px;padding:12px;user-select:all;overflow-wrap:anywhere}@media(min-width:860px){#gate .wrap{grid-template-columns:1fr 440px;gap:60px}}`;
   let S = null, mode = 'login';
@@ -42,7 +43,7 @@
   function sheet() {
     if (document.getElementById('buy')) return;
     const d = document.createElement('dialog'); d.id = 'buy'; let last = ''; try { last = (JSON.parse(localStorage.getItem('hz.my')) || [])[0]?.no || ''; } catch (e) {}
-    d.innerHTML = `<div class="row" style="justify-content:space-between"><h3>فعّل منصتك</h3><button type="button" id="bx">إغلاق</button></div><p>المهلة والمسار مجانًا. وبعد التفعيل: الذكاء، والمذكرة، وملف PDF، وحفظ القضايا ومتابعتها.</p><a class="btn go" href="/s/d07">اطلبها من المتجر</a><form><h3>طلبتها؟ فعّلها برقم الطلب</h3>${fld('bn', 'رقم الطلب', 'dir="ltr" placeholder="H-12345678" autocomplete="off" value="' + last.replace(/[^\w-]/g, '') + '"')}${fld('bp', 'الجوال المستخدم في الطلب', 'inputmode="tel" value="' + me.phone + '"')}<button>فعّل الحساب</button><p class="hot" role="alert"></p></form>`;
+    d.innerHTML = `<div class="row" style="justify-content:space-between"><h3>فعّل منصتك</h3><button type="button" id="bx">إغلاق</button></div><p>المهلة والمسار مجانًا. وبعد التفعيل: ${hasAi ? 'الذكاء، و' : ''}المذكرة، وملف PDF، وحفظ القضايا ومتابعتها.</p><a class="btn go" href="/s/d07">اطلبها من المتجر</a><form><h3>طلبتها؟ فعّلها برقم الطلب</h3>${fld('bn', 'رقم الطلب', 'dir="ltr" placeholder="H-12345678" autocomplete="off" value="' + last.replace(/[^\w-]/g, '') + '"')}${fld('bp', 'الجوال المستخدم في الطلب', 'inputmode="tel" value="' + me.phone + '"')}<button>فعّل الحساب</button><p class="hot" role="alert"></p></form>`;
     document.body.append(d); d.showModal(); const end = () => d.close(); d.onclose = () => d.remove(); d.querySelector('#bx').onclick = end;
     d.querySelector('form').onsubmit = async e => { e.preventDefault(); try { const j = await api('activate', { m: 'POST', b: { no: d.querySelector('#bn').value, phone: d.querySelector('#bp').value } }); me = j.user; box(); d.innerHTML = '<h3>تفعّلت منصتك</h3><p>مبروك، كل الأدوات صارت مفتوحة.</p><button class="go" type="button">ابدأ</button>'; d.querySelector('button').onclick = end; } catch (x) { d.querySelector('[role=alert]').textContent = x.msg || 'تعذر الاتصال، جرّب مرة ثانية.'; } };
   }
@@ -77,7 +78,7 @@
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt_ = e; if (S) ready(); });
   addEventListener('appinstalled', () => { if (S) { S.$('inst').hidden = true; S.$('ins').textContent = 'تثبتت المنصة على جهازك.'; } });
   const ready = () => { S.$('inst').hidden = false; S.$('ins').textContent = 'جهازك جاهز للتثبيت.'; S.$('inst').onclick = async () => { prompt_.prompt(); await prompt_.userChoice; S.$('inst').hidden = true; }; };
-  window.HOST = { mount(s) {
+  window.HOST = { locked() { if (me && me.active) return false; sheet(); return true; }, mount(s) {
     S = s; document.head.insertAdjacentHTML('beforeend', '<style>' + css + '</style>');
     if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) S.$('ins').textContent = 'المنصة مثبتة على هذا الجهاز.'; else if (prompt_) ready();
     api('me').then(j => enter(j.user)).catch(gate);

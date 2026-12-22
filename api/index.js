@@ -270,7 +270,11 @@ async function handle(request) {
   request = await withAdmin(request);
   const env = { HZ, ORD, FILES: process.env.BLOB_READ_WRITE_TOKEN ? FILES : undefined, ADMIN_PASSWORD: process.env.ADMIN_PASSWORD };
   try {
-    const res = await fn({ request, env, waitUntil: p => { Promise.resolve(p).catch(() => {}); } });
+    let res = await fn({ request, env, waitUntil: p => { Promise.resolve(p).catch(() => {}); } });
+    if (name === 'site' && request.method === 'GET' && !process.env.ANTHROPIC_API_KEY && !request.headers.get('x-admin-key')) {   // مزايا الذكاء تنعرض للعميل فقط إذا المفتاح مضاف
+      const j = await res.clone().json(), it = j.site && (j.site.items || []).find(x => x.id === OBJ_ITEM);
+      if (it) { for (const k of ['feats', 'qa']) if (Array.isArray(it[k])) it[k] = it[k].filter(x => !x.ai); res = new Response(JSON.stringify(j), { status: res.status, headers: res.headers }); }
+    }
     if (name === 'orders' && request.method === 'POST' && res.status === 201) {
       const o = (await res.clone().json()).order || {};
       try { const lk = lkey(ordPhone); if (lk && await redis('HDEL', P + 'leads', lk)) await redis('INCR', P + 'leads:won'); } catch {}
