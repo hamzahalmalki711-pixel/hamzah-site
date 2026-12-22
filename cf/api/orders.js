@@ -46,7 +46,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }));
   if (!items.length) return json({ error: 'الطلب فاضي' }, 400);
   const sub = items.reduce((s, l) => s + (l.price || 0) * l.qty, 0);
-  const vat = !site || !site.settings || site.settings.vat !== false;
+  const vat = !!(site && site.settings && site.settings.vat === true);   // VAT only when switched on in the admin
   const total = Math.round(sub * (vat ? 115 : 100)) / 100;
   let no; do { no = 'H-' + String(10000000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 90000000)); /* 8 digits: room for tens of millions */ } while (await getOrder(env, no));
   const order = {
