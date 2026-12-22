@@ -32,11 +32,7 @@ export function makeObj({ redis, P, json, ORD }) {
   const paid = o => !!o && PAID.includes(o.status) && (o.items || []).some(l => l.id === ITEM);
   // مفعّل إذا ارتبط حسابه بطلب معتمد. لو انحذف الطلب من اللوحة يبقى مفعّل، ولو انلغى يوقف
   const active = async u => { if (!u.act) return false; const o = await ORD.get(u.act); return !o || paid(o); };
-  // تجربة مجانية وحدة: تنحسب على رقم الجوال وعلى الجهاز، وتبقى محسوبة حتى لو انحذف الحساب
-  const tKey = u => K + 't:' + sha('trial|' + u.phone);
-  const devOf = r => { const m = (r.headers.get('cookie') || '').match(/(?:^|;\s*)obj_d=([a-f0-9]{32})/); return m ? m[1] : ''; };
-  const trial = async (u, r) => { const a = await redis('GET', tKey(u)); if (a !== null) return { r: a }; const d = devOf(r); return d && await redis('GET', K + 'td:' + sha(d)) ? { r: '' } : null; };
-  const pub = async (u, r) => { const a = await active(u); return { name: u.name, phone: u.phone, active: a, trial: a ? null : await trial(u, r) }; };
+  const pub = async u => ({ name: u.name, phone: u.phone, active: await active(u) });
   const passBad = p => typeof p !== 'string' || p.length < 8 || p.length > 100;
 
   async function ai(u, b) {
@@ -78,14 +74,14 @@ export function makeObj({ redis, P, json, ORD }) {
       const salt = randomBytes(16).toString('hex'), rec = newRec();
       const u = { name, phone: ph, salt, hash: hash(b.pass, salt), rec: sha(rec), sv: 1, at: new Date().toISOString() };
       if (!(await redis('SET', K + 'u:' + ph, JSON.stringify(u), 'NX'))) return json({ error: 'فيه حساب بهذا الرقم، سجّل دخولك' }, 409);
-      return withCookie({ user: await pub(u, request), recovery: rec }, await open(u), TTL);
+      return withCookie({ user: await pub(u), recovery: rec }, await open(u), TTL);
     }
     if (act === 'login' && m === 'POST') {
       if (await hit('in:' + ip, 20, 900) || (ph && await hit('inp:' + ph, 8, 900))) return json({ error: 'محاولات كثيرة، جرّب بعد 15 دقيقة' }, 429);
       const u = ph && await getU(ph), h = hash(b.pass || '', u ? u.salt : 'x');
       if (!u || !eq(h, u.hash)) return json({ error: 'الرقم أو كلمة المرور غير صحيحة' }, 401);
       await redis('DEL', K + 'rl:inp:' + ph);
-      return withCookie({ user: await pub(u, request) }, await open(u), TTL);
+      return withCookie({ user: await pub(u) }, await open(u), TTL);
     }
     if (act === 'reset' && m === 'POST') {
       if (await hit('rs:' + ip, 8, 3600) || (ph && await hit('rsp:' + ph, 6, 3600))) return json({ error: 'محاولات كثيرة، جرّب بعد ساعة' }, 429);
@@ -93,34 +89,27 @@ export function makeObj({ redis, P, json, ORD }) {
       const code = String(b.code || '').toUpperCase().replace(/[^A-F0-9]/g, '').replace(/(.{4})(?=.)/g, '$1-'), u = ph && await getU(ph);
       if (!u || !eq(sha(code), u.rec)) return json({ error: 'الرقم أو رمز الاسترجاع غير صحيح' }, 401);
       const rec = newRec(); u.salt = randomBytes(16).toString('hex'); u.hash = hash(b.pass, u.salt); u.rec = sha(rec); u.sv++; await putU(u);
-      return withCookie({ user: await pub(u, request), recovery: rec }, await open(u), TTL);
+      return withCookie({ user: await pub(u), recovery: rec }, await open(u), TTL);
     }
     if (act === 'logout' && m === 'POST') { const t = tokenOf(request); if (t) await redis('DEL', K + 's:' + sha(t)); return withCookie({ ok: true }, '', 0); }
 
     const u = await who(request);
     if (!u) return json({ error: 'سجّل دخولك', code: 'signed_out' }, 401);
     const C = K + 'c:' + u.phone;
-    if (act === 'me' && m === 'GET') return json({ user: await pub(u, request) });
+    if (act === 'me' && m === 'GET') return json({ user: await pub(u) });
     if (act === 'me' && m === 'DELETE') {                 // حذف الحساب وكل قضاياه
       if (!eq(hash(b.pass || '', u.salt), u.hash)) return json({ error: 'كلمة المرور غير صحيحة' }, 401);
       await redis('DEL', C); await redis('DEL', K + 'u:' + u.phone); if (u.act) await redis('DEL', K + 'o:' + u.act); return withCookie({ ok: true }, '', 0);
     }
     if (act === 'activate' && m === 'POST') {             // يثبت الشراء برقم الطلب مع جوال الطلب أو رمز تتبعه
-      if (await active(u)) return json({ user: await pub(u, request) });
+      if (await active(u)) return json({ user: await pub(u) });
       if (await hit('act:' + u.phone, 10, 3600) || await hit('acti:' + ip, 20, 3600)) return json({ error: 'محاولات كثيرة، جرّب بعد ساعة' }, 429);
       const no = String(b.no || '').toUpperCase().replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^H\d]/g, '').replace(/^H?/, 'H-').slice(0, 20), o = await ORD.get(no);
       const tok = String(b.tok || ''), mine = o && ((tok.length >= 12 && o.tok && eq(tok, o.tok)) || (ph && phoneOf(o.phone) === ph));
       if (!mine || !(o.items || []).some(l => l.id === ITEM)) return json({ error: 'ما لقينا طلبًا للمنصة بهذا الرقم والجوال' }, 404);
       if (!paid(o)) return json({ error: o.status === 'cancel' ? 'هذا الطلب ملغي' : 'طلبك وصلنا وبانتظار اعتماد الحوالة. جرّب بعد الاعتماد.' }, 409);
       const own = K + 'o:' + no; if (!(await redis('SET', own, u.phone, 'NX')) && (await redis('GET', own)) !== u.phone) return json({ error: 'هذا الطلب مفعّل على حساب ثاني' }, 409);
-      u.act = no; await putU(u); return json({ user: await pub(u, request) });
-    }
-    if (act === 'trial' && m === 'POST') {
-      if (await active(u)) return json({ user: await pub(u, request) });
-      if (await trial(u, request)) return json({ error: 'استخدمت تجربتك المجانية', code: 'trial_used' }, 402);
-      if (!(await redis('SET', tKey(u), String(b.r || '').slice(0, 160), 'NX'))) return json({ error: 'استخدمت تجربتك المجانية', code: 'trial_used' }, 402);
-      const d = devOf(request) || randomBytes(16).toString('hex'); await redis('SET', K + 'td:' + sha(d), '1', 'EX', String(365 * DAY));
-      const r = json({ user: await pub(u, request) }); r.headers.set('set-cookie', `obj_d=${d}; Path=/api/obj; HttpOnly; Secure; SameSite=Strict; Max-Age=${365 * DAY}`); return r;
+      u.act = no; await putU(u); return json({ user: await pub(u) });
     }
     if (act === 'cases') {
       const id = String(b.id || ''), okId = /^[\w-]{1,40}$/.test(id);
