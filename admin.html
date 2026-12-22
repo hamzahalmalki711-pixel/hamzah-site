@@ -103,6 +103,23 @@ ol.tl{list-style:none;margin:0;padding:0;position:relative}ol.tl li{position:rel
 .wcomp{display:flex;gap:8px;align-items:flex-end;padding:10px;background:#f0f2f5}.wcomp textarea{flex:1;resize:none;border-radius:20px;padding:10px 14px;max-height:140px;line-height:1.5}.wcomp label.btn{cursor:pointer;font-size:18px}
 .wempty{margin:auto;text-align:center;color:var(--mute);max-width:320px;padding:20px}.wempty span{font-size:46px;display:block}.wempty b{color:var(--ink);font-size:17px}.wolder{align-self:center;margin-bottom:8px}
 @media(max-width:820px){.wa{grid-template-columns:1fr;height:calc(100vh - 230px);min-height:420px}.wa .wc{display:none}.wa.open .wl{display:none}.wa.open .wc{display:flex}.wback{display:inline-grid}.wca .pill{display:none}.wm{max-width:88%}}
+
+/* follow-ups */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.fuc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;border-inline-start:4px solid var(--line)}
+.fuc.late{border-inline-start-color:var(--bad)}.fuc.tod{border-inline-start-color:var(--a)}.fuc.fdone{opacity:.75}
+.fuh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.fun b{display:block;font-size:16px}.fun small{color:var(--mute);display:block;text-align:right}
+.fpills{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.fud{text-align:left;white-space:nowrap;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mute)}
+.fud .lt{color:var(--bad)}.fud .td2{color:#9a6b10}.fud .amt{color:var(--ink);font-size:15px}
+.fneed{margin:0;font-size:14px;line-height:1.6}
+.bubble.fb{margin-top:0;max-width:none;font-size:13.5px}
+.fact{display:flex;gap:6px}.fact .btn{min-height:44px;padding-inline:12px;white-space:nowrap}.fact .btn.gold{flex:1 1 auto;justify-content:center}
+.flog{color:var(--mute);font-size:12px}
+.fpl{margin:0;padding:0;list-style:none;display:grid;gap:6px}.fpl li{background:var(--bg);border-radius:10px;padding:8px 12px;font-size:14px}
+.fplan .ph{flex-wrap:wrap;gap:8px}.fai{margin-top:12px;max-width:none}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fplan .tbar{width:100%}.fplan .tbar .btn{flex:1;justify-content:center}}
 </style>
 </head>
 <body>
@@ -288,24 +305,24 @@ const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 function setP(o,p,v){const k=p.split('.');const last=k.pop();const t=k.reduce((a,x)=>a[x],o);t[last]=v}
 
 /* ---------- tabs ---------- */
-const TABS=[['home','الرئيسية'],['chat','محادثات واتساب'],['ai','المستشارين الأذكياء'],['orders','الطلبات'],['items','الخدمات والمنتجات'],['cats','التصنيفات'],['content','النصوص والهوية'],['sections','أقسام الصفحة'],['design','الألوان والخطوط'],['plans','الباقات'],['mkt','التسويق والعملاء'],['fin','المالية والمحاسبة'],['reviews','التقييمات'],['faq','الأسئلة الشائعة'],['settings','التواصل والإعدادات'],['backup','نسخ احتياطي']];
-const TICO={home:'home',orders:'bag',items:'box',cats:'tag',plans:'layers',reviews:'star',mkt:'mega',chat:'chat',ai:'spark',fin:'wallet',content:'text',sections:'grid',design:'palette',faq:'help',settings:'gear',backup:'save'};
-const GROUPS=[['',['home','orders']],['المتجر',['items','cats','plans','reviews']],['التسويق والعملاء',['mkt','chat','ai']],['المالية',['fin']],['تصميم الموقع',['content','sections','design','faq']],['النظام',['settings','backup']]];
-const BNAV=['home','orders','items','mkt'];
+const TABS=[['home','الرئيسية'],['fu','المتابعة والتذكير'],['ai','المستشارين الأذكياء'],['orders','الطلبات'],['items','الخدمات والمنتجات'],['cats','التصنيفات'],['content','النصوص والهوية'],['sections','أقسام الصفحة'],['design','الألوان والخطوط'],['plans','الباقات'],['mkt','التسويق والعملاء'],['fin','المالية والمحاسبة'],['reviews','التقييمات'],['faq','الأسئلة الشائعة'],['settings','التواصل والإعدادات'],['backup','نسخ احتياطي']];
+const TICO={home:'home',orders:'bag',items:'box',cats:'tag',plans:'layers',reviews:'star',mkt:'mega',fu:'bell',chat:'chat',ai:'spark',fin:'wallet',content:'text',sections:'grid',design:'palette',faq:'help',settings:'gear',backup:'save'};
+const GROUPS=[['',['home','orders','fu']],['المتجر',['items','cats','plans','reviews']],['التسويق والعملاء',['mkt','ai']],['المالية',['fin']],['تصميم الموقع',['content','sections','design','faq']],['النظام',['settings','backup']]];
+const BNAV=['home','orders','fu','mkt'];
 const tName=k=>(TABS.find(t=>t[0]===k)||[k,k])[1];
 function side(){
- const n=orders.filter(o=>o.status==='new'||o.status==='verify'||o.status==='pay').length;const wu=typeof wc!=='undefined'?waUnread():0;
- const cnt=k=>k==='orders'&&n?'<span class="cnt">'+n+'</span>':k==='chat'&&wu?'<span class="cnt">'+wu+'</span>':'';
+ const n=orders.filter(o=>o.status==='new'||o.status==='verify'||o.status==='pay').length;const fuN=typeof fuDueN==='function'?fuDueN():0;
+ const cnt=k=>k==='orders'&&n?'<span class="cnt">'+n+'</span>':k==='fu'&&fuN?'<span class="cnt">'+fuN+'</span>':'';
  $('#side').innerHTML='<div class="lg">'+HZ.logoSVG()+'<span>'+E(D.brand.short)+'<small>لوحة الإدارة</small></span><button class="sx" id="sideX" aria-label="إغلاق القائمة">✕</button></div>'+GROUPS.map(g=>'<div class="grp">'+(g[0]?'<h4>'+g[0]+'</h4>':'')+g[1].map(k=>'<button data-tab="'+k+'" aria-current="'+(k===tab)+'">'+ic(TICO[k])+'<span>'+tName(k)+'</span>'+cnt(k)+'</button>').join('')+'</div>').join('')+'<div class="sfoot"><button id="sideOut">'+ic('out')+'<span>تسجيل الخروج</span></button></div>';
- $('#bnav').innerHTML=BNAV.map(k=>'<button data-tab="'+k+'" aria-current="'+(k===tab)+'">'+ic(TICO[k])+'<span>'+(k==='items'?'المنتجات':k==='mkt'?'التسويق':tName(k))+'</span>'+(k==='orders'&&n?'<i>'+n+'</i>':'')+'</button>').join('')+'<button id="moreBtn" aria-current="'+(!BNAV.includes(tab))+'">'+ic('menu')+'<span>المزيد</span></button>';
- try{if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}
+ $('#bnav').innerHTML=BNAV.map(k=>'<button data-tab="'+k+'" aria-current="'+(k===tab)+'">'+ic(TICO[k])+'<span>'+(k==='items'?'المنتجات':k==='mkt'?'التسويق':k==='fu'?'المتابعة':tName(k))+'</span>'+(k==='orders'&&n?'<i>'+n+'</i>':k==='fu'&&fuN?'<i>'+fuN+'</i>':'')+'</button>').join('')+'<button id="moreBtn" aria-current="'+(!BNAV.includes(tab))+'">'+ic('menu')+'<span>المزيد</span></button>';
+ try{if(navigator.setAppBadge){(n+fuN)?navigator.setAppBadge(n+fuN):navigator.clearAppBadge()}}catch(e){}
  document.title=(n?'('+n+') ':'')+'لوحة الإدارة';
 }
 $('#side').addEventListener('click',e=>{if(e.target.closest('#sideX')){sheet(false);return}if(e.target.closest('#sideOut')){logout();return}const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;sheet(false);go()}});
 $('#bnav').addEventListener('click',e=>{if(e.target.closest('#moreBtn')){sheet(true);return}const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;go()}});
 function sheet(on){$('#side').classList.toggle('open',on);$('#ov').classList.toggle('on',on);document.body.classList.toggle('sheet',on)}
 $('#ov').addEventListener('click',()=>{if($('#side').classList.contains('open'))sheet(false)});
-function go(nohist){side();if(!nohist&&location.hash.slice(1)!==tab)history.pushState({tab},'','#'+tab);$('#ttl').textContent=tName(tab);$('#page').innerHTML=(V[tab]||V.home)();window.scrollTo(0,0);after[tab]&&after[tab]()}
+function go(nohist){if(tab==='chat')tab='fu';side();if(!nohist&&location.hash.slice(1)!==tab)history.pushState({tab},'','#'+tab);$('#ttl').textContent=tName(tab);$('#page').innerHTML=(V[tab]||V.home)();window.scrollTo(0,0);after[tab]&&after[tab]()}
 const after={};
 
 /* field builders */
@@ -742,7 +759,7 @@ function customers(L){const m={},cr=CRM();(L||orders).forEach(o=>{const k=pkey(o
  return Object.values(m).map(c=>{const x=cr.contacts[c.k]||{};c.tags=x.tags||[];c.note=x.note||'';if(x.name)c.name=x.name;if(x.opt!=null)c.opt=x.opt;if(x.company)c.company=x.company;c.cls=clsOf(c);return c}).sort((a,b)=>String(b.last).localeCompare(String(a.last)))}
 const SEG={all:['الكل',c=>true],vip:['مميز VIP',c=>c.cls==='vip'],rep:['متكررين',c=>c.cls==='rep'||c.cls==='vip'],paid:['اشتروا',c=>c.paid>0],hot:['مهتم ما أكمل',c=>c.cls==='hot'],new:['جدد',c=>c.cls==='new'],cold:['خاملين',c=>c.cls==='cold'],lead:['محتملين',c=>c.cls==='lead'],opt:['موافقين على الرسائل',c=>c.opt]};
 const audience=(seg,tags,optOnly)=>customers().filter(c=>SEG[seg||'all'][1](c)&&(!tags||!tags.length||tags.every(t=>c.tags.includes(t)))&&(!optOnly||c.opt));
-const firstName=n=>{n=String(n||'').trim();return /^(مؤسسة|موسسة|شركة|مكتب|مصنع|مجموعة|مركز|ورشة|محل|متجر)\s/.test(n)?n:n.split(/\s+/)[0]};
+const firstName=n=>{n=String(n||'').trim();if(/^(مؤسسة|موسسة|شركة|مكتب|مصنع|مجموعة|مركز|ورشة|محل|متجر)\s/.test(n))return n;const w=n.split(/\s+/);return /^(أبو|ابو|أم|ام|بو)$/.test(w[0])&&w[1]?w[0]+' '+w[1]:w[0]};
 const fillMsg=(t,c,camp)=>t.replace(/\{الاسم\}/g,firstName(c.name)).replace(/\{آخر_خدمة\}/g,(c.svc||'خدمتك').split('،')[0]).replace(/\{رابط_المتجر\}/g,siteBase()+'/?src=whatsapp'+(camp&&camp.code?'&c='+camp.code:'')+'#store');
 const KIND=['عرض أو خصم','موسمي','استرجاع عملاء','توعية ومحتوى','إطلاق منتج','متابعة وتقييم','أخرى'];
 let mkT='ov',mkP=30,cSeg='all',cTags=[],cQ='',bSeg='all',bTags=[],bOpt=true,bTpl='',bCamp='',bMode='manual',sent={},kF='',waInfo=null;
@@ -798,7 +815,7 @@ function custForm(k){const cr=CRM(),c=k?customers().find(x=>x.k===k):null,x=c?(c
   '<div class="f">الوسوم<div class="chips" id="fTags">'+cr.tags.map(t=>'<label class="chip sm tgc"><input type="checkbox" name="tag" value="'+E(t)+'"'+(c&&c.tags.includes(t)?' checked':'')+'>#'+E(t)+'</label>').join('')+'</div>'+fi('ntag','وسم جديد (اختياري)','',{ph:'مثال: مهتم بالرخص'})+'</div>'+
   '<label class="chk"><input type="checkbox" name="opt"'+(c&&c.opt?' checked':'')+'>موافق على استقبال العروض على واتساب</label><p class="hint" style="margin:-6px 0 0">العميل اللي يختار هذا عند الطلب يتفعل تلقائيًا. لا ترسل عروض لمن ما وافق.</p>'+
   fi('note','ملاحظات خاصة',x.note||'',{t:'textarea',rows:3})+
-  (c?'<div class="panel" style="margin:0;padding:12px"><h3 style="font-size:15px">التصنيف: <span class="pill '+CLS[c.cls][1]+'">'+CLS[c.cls][0]+'</span></h3><p class="hint">'+c.n+' طلب · '+c.paid+' مدفوع · '+SAR(c.spent)+' · أول طلب من '+E(srcName(c.src))+'</p>'+(hist.length?'<div class="list" style="margin-top:8px">'+hist.slice(0,8).map(o=>'<div class="lrow"><div><b>'+E(o.no)+'</b><small>'+E((o.items||[]).map(l=>l.name).join('، '))+'</small></div><span class="pill">'+E(HZ.STATUS[o.status]||o.status)+'</span></div>').join('')+'</div>':'')+'<div class="tbar" style="margin:10px 0 0"><button type="button" class="btn" data-chat="'+E(c.phone)+'">'+ic('wa')+'المحادثة في الموقع</button><a class="btn sec" target="_blank" rel="noopener" href="'+E(waTo(c,'هلا '+firstName(c.name)+'، '))+'">فتح في واتساب</a></div></div>':''),
+  (c?'<div class="panel" style="margin:0;padding:12px"><h3 style="font-size:15px">التصنيف: <span class="pill '+CLS[c.cls][1]+'">'+CLS[c.cls][0]+'</span></h3><p class="hint">'+c.n+' طلب · '+c.paid+' مدفوع · '+SAR(c.spent)+' · أول طلب من '+E(srcName(c.src))+'</p>'+(hist.length?'<div class="list" style="margin-top:8px">'+hist.slice(0,8).map(o=>'<div class="lrow"><div><b>'+E(o.no)+'</b><small>'+E((o.items||[]).map(l=>l.name).join('، '))+'</small></div><span class="pill">'+E(HZ.STATUS[o.status]||o.status)+'</span></div>').join('')+'</div>':'')+'<div class="tbar" style="margin:10px 0 0"><button type="button" class="btn" data-fuadd="'+E(c.phone)+'" data-funame="'+E(c.name||'')+'">'+ic('bell')+'إضافة متابعة</button><a class="btn sec" target="_blank" rel="noopener" href="'+E(waTo(c,'هلا '+firstName(c.name)+'، '))+'">فتح في واتساب</a></div></div>':''),
   async f=>{if(!need(f,['name','phone']))return false;const nk=pkey(fv(f,'phone'));if(!nk){toast('رقم الجوال غير صحيح');return false}
    const tags=[...f.querySelectorAll('[name=tag]:checked')].map(i=>i.value);const nt=fv(f,'ntag').replace(/^#/,'');if(nt){if(!cr.tags.includes(nt))cr.tags.push(nt);tags.push(nt)}
    if(c&&c.k!==nk)delete cr.contacts[c.k];
@@ -834,8 +851,8 @@ MV.bc=()=>{const cr=CRM(),A=audience(bSeg,bTags,bOpt),tp=cr.tpls.find(t=>t.id===
  '<label class="f">النص<small>متغيرات: {الاسم} {آخر_خدمة} {رابط_المتجر}</small><textarea id="bMsg" rows="4">'+E(msg)+'</textarea></label>'+
  '<div class="tbar" style="margin:8px 0 0"><select id="bCamp"><option value="">بدون ربط بحملة</option>'+F.campaigns.filter(c=>!c.done).map(c=>'<option value="'+E(c.id)+'"'+(c.id===bCamp?' selected':'')+'>حملة: '+E(c.name)+'</option>').join('')+'</select>'+(tp?'<button class="btn sec" id="tplSave">حفظ النص في القالب</button>':'')+'</div>'+
  '<div class="bubble"><small>معاينة لـ '+E(ex.name||'')+'</small>'+E(fillMsg(msg,ex,camp)).replace(/\n/g,'<br>')+'</div></div>'+
- '<div class="panel"><h3>٣. الإرسال</h3><div class="seg" style="margin-bottom:12px"><button data-bmode="manual" aria-pressed="'+(bMode==='manual')+'">يدوي مجاني</button><button data-bmode="api" aria-pressed="'+(bMode==='api')+'">تلقائي عبر واتساب API</button></div>'+
- (bMode==='manual'?'<p class="hint" style="margin:0 0 10px">كل ضغطة تفتح واتساب برسالة العميل جاهزة، وأنت تضغط إرسال. مجاني ومناسب للأعداد الصغيرة.</p><div class="tbar" style="margin:0 0 10px"><button class="btn gold" id="mNext">أرسل للتالي</button><span class="hint" id="mProg" style="align-self:center"></span></div><div class="list" id="mL"></div>'
+ '<div class="panel"><h3>٣. الإرسال</h3>'+
+ (true?'<p class="hint" style="margin:0 0 10px">كل ضغطة تفتح واتساب برسالة العميل جاهزة، وأنت تضغط إرسال. مجاني ومناسب للأعداد الصغيرة.</p><div class="tbar" style="margin:0 0 10px"><button class="btn gold" id="mNext">أرسل للتالي</button><span class="hint" id="mProg" style="align-self:center"></span></div><div class="list" id="mL"></div>'
  :wa?'<p class="hint" style="margin:0 0 10px">الإرسال الجماعي التلقائي يكون بقالب معتمد من ميتا، ويوصل فقط للموافقين. ميتا تحاسب على كل محادثة تسويقية.</p>'+((waInfo.templates||[]).length?'<label class="f">القالب المعتمد<select id="waTpl">'+waInfo.templates.map((t,i)=>'<option value="'+i+'">'+E(t.name)+' · '+E(t.lang)+' · '+t.params+' متغير</option>').join('')+'</select></label><div class="bubble" id="waPrev"></div><p class="hint">المتغير {{1}} = اسم العميل، {{2}} = آخر خدمة، {{3}} = رابط المتجر.</p><div class="tbar"><button class="btn gold" id="waGo"'+(bOpt?'':' disabled')+'>أرسل لـ '+A.length+' عميل</button>'+(bOpt?'':'<span class="hint" style="align-self:center">فعّل "فقط الموافقين" أولًا</span>')+'</div><div id="waRes"></div>':'<div class="empty">ما فيه قوالب معتمدة. سوّ قالب من WhatsApp Manager وانتظر اعتماده.</div>')
  :'<div class="empty">'+(waInfo&&waInfo.local?'يتفعل بعد إطلاق الموقع.':'واتساب API غير مربوط.')+' <button class="btn sec" data-mt2="int" style="margin-top:10px">طريقة الربط</button></div>')+'</div>'+
  '<div class="panel"><h3>سجل الرسائل الجماعية</h3>'+(cr.bc.length?'<div class="tbl"><table><thead><tr><th>التاريخ</th><th>الجمهور</th><th>الطريقة</th><th class="n">العدد</th><th>الحملة</th></tr></thead><tbody>'+cr.bc.slice(0,20).map(x=>'<tr><td>'+E(dAr(x.at))+'</td><td>'+E(x.aud)+'</td><td>'+(x.mode==='api'?'تلقائي':'يدوي')+'</td><td class="n">'+x.n+'</td><td>'+E((F.campaigns.find(c=>c.id===x.camp)||{}).name||'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">ما أرسلت رسائل جماعية للحين.</div>')+'</div>'};
@@ -857,7 +874,7 @@ MA.bc=async()=>{const cr=CRM();
   L.innerHTML=a.length?a.slice(0,300).map(c=>'<div class="crow'+(sent[c.k]?' done':'')+'"><div><b>'+E(c.name)+' <span class="pill '+CLS[c.cls][1]+'">'+CLS[c.cls][0]+'</span></b><small dir="ltr" style="text-align:right">'+E(c.phone)+'</small></div><a class="btn'+(sent[c.k]?' sec':'')+'" data-wsend="'+E(c.k)+'" href="'+E(waTo(c,msg(c)))+'" target="_blank" rel="noopener">'+ic('wa')+(sent[c.k]?'أُرسلت':'أرسل')+'</a></div>').join(''):'<div class="empty">ما فيه عملاء بهذا الاختيار'+(bOpt?'. جرّب تلغي "فقط الموافقين" للرسائل الخدمية (مثل التذكير بالتحويل)':'')+'.</div>'}
  drawList();
  const nx=$('#mNext');if(nx)nx.onclick=()=>{const c=A().find(c=>!sent[c.k]);if(!c){toast('أرسلت للكل ✓');return}sent[c.k]=1;logBc('manual',1);window.open(waTo(c,msg(c)),'_blank');drawList()};
- if(bMode==='api'&&!waInfo){try{waInfo=await HZ.waStatus(KEY)}catch(x){waInfo={configured:false}}if(tab==='mkt'&&mkT==='bc')redraw();return}
+
  const sel=$('#waTpl');if(sel){const prev=()=>{const t=waInfo.templates[+sel.value],ex=A()[0]||{name:'محمد',svc:'تجديد إقامة'};$('#waPrev').innerHTML='<small>قالب '+E(t.name)+'</small>'+E(t.text.replace(/\{\{1\}\}/g,firstName(ex.name)).replace(/\{\{2\}\}/g,(ex.svc||'').split('،')[0]).replace(/\{\{3\}\}/g,siteBase())).replace(/\n/g,'<br>')};sel.onchange=prev;prev();
   $('#waGo').onclick=async()=>{const t=waInfo.templates[+sel.value],L=A();if(!L.length)return;if(!(await ask('ترسل القالب "'+t.name+'" لـ '+L.length+' عميل؟ ميتا تحاسب على كل رسالة.')))return;
    const btn=$('#waGo');btn.disabled=true;let ok=0,bad=[];
@@ -887,9 +904,7 @@ MA.camp=()=>{$('#cNew').onclick=()=>campForm();$('#kF').onchange=e=>{kF=e.target
   if(dn&&await ask('تنهي الحملة؟ تبقى أرقامها محفوظة.')){F.campaigns.find(c=>c.id===dn.dataset.cdone).done=true;await finSave('تم');drawMk()}}};
 /* ---------- integrations ---------- */
 MV.int=()=>{const m=D.settings.mkt,on=k=>m[k]?'<span class="pill st-paid">مفعّل</span>':'<span class="pill">غير مفعّل</span>',wa=waInfo;
- return '<div class="panel"><h3>واتساب للأعمال (API الرسمي)</h3>'+(!wa?'<p class="hint">جاري الفحص…</p>':wa.local?'<p class="hint">يتفعل بعد إطلاق الموقع. للحين تقدر ترسل يدويًا مجانًا من "الرسائل الجماعية".</p>':wa.configured?'<div class="lrow"><div><b>'+E((wa.phone&&wa.phone.verified_name)||'مربوط')+'</b><small dir="ltr" style="text-align:right">'+E((wa.phone&&wa.phone.display_phone_number)||'')+'</small></div><span class="pill st-paid">مربوط ✓</span></div><p class="hint" style="margin-top:8px">'+(wa.templates||[]).length+' قالب معتمد'+(wa.error?' · '+E(wa.error):'')+'</p>':'<span class="pill">غير مربوط</span>')+
- '<details class="how" open><summary>طريقة الربط برقمك الحالي (مرة وحدة)</summary><ol><li>سوّ حساب أعمال من business.facebook.com وأكّد المنشأة.</li><li>اربط رقمك <b dir="ltr">0535759400</b> بخاصية <b>الربط مع تطبيق واتساب للأعمال (Coexistence)</b>: من التطبيق في جوالك تضغط "الربط مع منصة الأعمال" وتمسح الكود. تبقى محادثاتك في الجوال، وتظهر هنا كمان.</li><li>من إعدادات التطبيق في ميتا طلّع: الرمز الدائم (Token)، ومعرف الرقم (Phone ID)، ومعرف الحساب (WABA ID)، والسر (App Secret).</li><li>في Vercel ← Settings ← Environment Variables أضف: <code dir="ltr">WA_TOKEN</code> و<code dir="ltr">WA_PHONE_ID</code> و<code dir="ltr">WA_WABA_ID</code> و<code dir="ltr">WA_APP_SECRET</code>، و<code dir="ltr">WA_VERIFY_TOKEN</code> (أي كلمة سر تختارها).</li><li>في ميتا ← Webhooks حط الرابط <code dir="ltr">'+E(siteBase())+'/api/wa/webhook</code> ونفس كلمة <code dir="ltr">WA_VERIFY_TOKEN</code>، واشترك في <code dir="ltr">messages</code> و<code dir="ltr">smb_message_echoes</code>.</li></ol><p class="hint">إذا ميتا ما أظهرت لك خيار الربط مع التطبيق، يتم عن طريق أحد شركاء ميتا المعتمدين، وأساعدك فيه. الرد على العميل مجاني خلال ٢٤ ساعة من آخر رسالة منه، وبعدها بقالب معتمد مدفوع.</p></details></div>'+
- '<div class="panel"><h3>ربط برامج التسويق (Webhook)</h3><p class="hint" style="margin:-6px 0 12px">كل طلب جديد وكل حوالة تعتمدها يرسلها الموقع تلقائيًا لهذا الرابط. يشتغل مع Zapier وMake وn8n، ومنها لـ Google Sheets أو HubSpot أو مرسال أو أي برنامج.</p>'+
+ return '<div class="panel"><h3>واتساب</h3><p class="hint" style="margin:0">الرسائل ترسلها من واتسابك مباشرة: البرنامج يكتب الرسالة ويفتح محادثة العميل، وأنت تضغط إرسال. تلقاها في "المتابعة والتذكير" و"الرسائل الجماعية".</p></div>'+'<div class="panel"><h3>ربط برامج التسويق (Webhook)</h3><p class="hint" style="margin:-6px 0 12px">كل طلب جديد وكل حوالة تعتمدها يرسلها الموقع تلقائيًا لهذا الرابط. يشتغل مع Zapier وMake وn8n، ومنها لـ Google Sheets أو HubSpot أو مرسال أو أي برنامج.</p>'+
  '<div class="tbar" style="margin:0"><input id="hkU" dir="ltr" placeholder="https://hook.make.com/…" style="flex:1 1 240px"><button class="btn" id="hkS">حفظ</button><button class="btn sec" id="hkT">إرسال تجربة</button></div><p class="hint" id="hkM" style="margin-top:8px"></p></div>'+
  '<div class="panel"><h3>مرسال وبرامج الرسائل</h3><p class="hint">صدّر العملاء Excel من "العملاء وتصنيفهم" وارفعهم في البرنامج. وأي رسالة فيها رابط <code dir="ltr">?src=mirsal</code> تنحسب طلباتها هنا.</p><div class="tbar" style="margin:10px 0 0"><button class="btn sec" id="exAll">تصدير الموافقين على الرسائل (Excel)</button></div></div>'+
  '<div class="panel"><h3>بكسلات الإعلانات</h3><p class="hint" style="margin:-6px 0 12px">الموقع يرسل لها: مشاهدة منتج، إضافة للطلب، وتسجيل طلب. بعد التعديل اضغط "حفظ ونشر".</p>'+
@@ -901,7 +916,7 @@ MA.int=async()=>{
  else{HZ.hook(KEY).then(r=>{$('#hkU').value=r.url||''}).catch(()=>{})}
  $('#hkS').onclick=async()=>{try{const r=await HZ.hook(KEY,'PUT',$('#hkU').value.trim());msg(r.url?'تم الحفظ ✓ أي طلب جديد يوصل للرابط.':'تم إلغاء الربط.')}catch(x){msg(x.message)}};
  $('#hkT').onclick=async()=>{try{await HZ.hook(KEY,'POST');msg('وصلت التجربة ✓')}catch(x){msg('ما وصلت: '+x.message)}};
- if(!waInfo){try{waInfo=await HZ.waStatus(KEY)}catch(x){waInfo={configured:false}}if(tab==='mkt'&&mkT==='int')drawMk()}
+
 };
 MV.links=()=>'<div class="panel"><h3>روابط التتبع الثابتة</h3><p class="hint" style="margin:-6px 0 12px">حط كل رابط في مكانه، والموقع يعرف تلقائي العميل جا من وين.</p><div class="links">'+CH.map(c=>{const u=siteBase()+'/?src='+c[0];return '<div class="lrow"><div><b>'+c[1]+'</b><code dir="ltr">'+E(u)+'</code></div><button class="btn sec" data-cpy="'+E(u)+'">نسخ</button></div>'}).join('')+'</div></div>'+
  '<div class="panel"><h3>رابط سريع</h3><div class="tbar" style="margin:0"><select id="cS">'+CH.map(c=>'<option value="'+c[0]+'">'+c[1]+'</option>').join('')+'</select><input id="cN" placeholder="رمز (مثلاً: iqama)" dir="ltr"><button class="btn" id="cB">سوّ الرابط</button></div><div id="cOut"></div><p class="hint" style="margin-top:10px">للحملات اللي لها ميزانية، سوّها من تبويب "الحملات" عشان تشوف العائد.</p></div>';
@@ -985,7 +1000,7 @@ function drawHome(){const m=thisM(),pm=prevM(m),P=pace(m),[a,b]=mRange(m),[pa]=m
  const h=new Date().getHours(),hi=h<12?'صباح الخير':h<18?'مساء الخير':'مساء النور';
  const ins=insights();
  $('#homeRoot').innerHTML='<div class="hero"><div><h2>'+hi+' يا '+E(D.brand.owner||'حمزة')+' 👋</h2><p>'+E(new Date().toLocaleDateString('ar-SA-u-nu-latn-ca-gregory',{weekday:'long',day:'numeric',month:'long'}))+' · اليوم: '+SAR(sT.v)+' مبيعات و'+oT+' طلب</p></div><div class="qa"><button class="btn gold" data-act="fin:inv">فاتورة</button><button class="btn sec" data-act="tab:orders">الطلبات</button><button class="btn sec" data-act="mkt:bc">رسالة جماعية</button><button class="btn sec" data-act="ai:camp">اسأل المستشار</button></div></div>'+
- ((ver.length||quote.length||work.length)?'<div class="todo">'+(ver.length?'<button data-act="tab:orders" class="td hi"><b>'+ver.length+'</b><span>حوالات تنتظر الاعتماد</span></button>':'')+(quote.length?'<button data-act="tab:orders" class="td mid"><b>'+quote.length+'</b><span>طلبات تنتظر التسعير</span></button>':'')+(work.length?'<button data-act="tab:orders" class="td ok"><b>'+work.length+'</b><span>قيد التنفيذ</span></button>':'')+'</div>':'')+
+ ((ver.length||quote.length||work.length||fuDueN())?'<div class="todo">'+(fuDueN()?'<button data-act="tab:fu" class="td hi"><b>'+fuDueN()+'</b><span>متابعات اليوم والمتأخرة</span></button>':'')+(ver.length?'<button data-act="tab:orders" class="td hi"><b>'+ver.length+'</b><span>حوالات تنتظر الاعتماد</span></button>':'')+(quote.length?'<button data-act="tab:orders" class="td mid"><b>'+quote.length+'</b><span>طلبات تنتظر التسعير</span></button>':'')+(work.length?'<button data-act="tab:orders" class="td ok"><b>'+work.length+'</b><span>قيد التنفيذ</span></button>':'')+'</div>':'')+
  '<div class="kpis">'+kp(SAR(S.v),'مبيعات '+MN(m).split(' ')[0],'k-ok',delta(S.v,PS.v)+' عن نفس الفترة')+kp(oM,'طلبات الشهر','k-p',delta(oM,oP))+kp(nc,'عملاء جدد','k-a',delta(nc,ncp))+kp(SAR(P.profit),'صافي الربح',P.profit<0?'k-bad':'k-p','بعد مصروفات '+SAR(P.exp))+'</div>'+
  '<div class="grid2 g21"><div class="panel"><div class="ph"><h3>المبيعات</h3><div class="seg">'+[[7,'٧ أيام'],[30,'٣٠ يوم'],[90,'٩٠ يوم']].map(p=>'<button data-hp="'+p[0]+'" aria-pressed="'+(p[0]===hP)+'">'+p[1]+'</button>').join('')+'</div></div><div class="big2">'+SAR(tot)+' <small>آخر '+hP+' يوم</small></div>'+areaChart('hc',pts,{l0:dAr(pts[0][0]),l1:'اليوم',label:'المبيعات اليومية'})+'</div>'+
  '<div class="panel goalc"><div class="ph"><h3>هدف '+E(MN(m).split(' ')[0])+'</h3>'+(P.g.rev?'<span class="pill '+PST[P.status][1]+'">'+PST[P.status][0]+'</span>':'')+'</div>'+(P.g.rev?ring(P.pct,'من '+SAR(P.g.rev),'المتوقع '+SAR(P.proj)+(P.left&&P.need?' · المطلوب '+SAR(P.need)+' يوميًا':'')):'<div class="empty" style="padding:20px 10px">حط هدفك الشهري وخلّ اللوحة تتابعه معك.<br><button class="btn" data-act="fin:goal" style="margin-top:10px">حدد الهدف</button></div>')+'</div></div>'+
@@ -1035,13 +1050,115 @@ FA.tl=()=>{$('#tlM').onchange=e=>{tlM=e.target.value||thisM();drawFin()};
  $('#finB').querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-tlf]');if(b){tlF=b.dataset.tlf;drawFin()}};
  $('#tlX').onclick=()=>{const rows=[...document.querySelectorAll('#finB .fev')].map(r=>[r.closest('.fday').querySelector('.fdh b').textContent,r.querySelector('div b').textContent,r.querySelector('div small').textContent,r.querySelector('.n b')?r.querySelector('.n b').textContent:'',r.querySelector('.n small').textContent.replace('الرصيد ','')]);xlsxDown('الخط-الزمني-'+tlM+'.xlsx',[{name:'الخط الزمني',rows:[['اليوم','الحركة','التفاصيل','المبلغ','الرصيد']].concat(rows)}])}};
 
+/* ================= FOLLOW-UPS (المتابعة والتذكير) ================= */
+const lday=(o=0)=>{const d=new Date(Date.now()+o*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addD=(d,n)=>{const x=new Date((d||lday())+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const FUK={remind:['تذكير','st-new'],owe:['أطلبه مبلغ','st-pay'],task:['مهمة ومتابعة','st-work'],offer:['متابعة بيع','st-review']};
+const FUREP=[[0,'بدون تكرار'],[7,'كل أسبوع'],[30,'كل شهر'],[90,'كل ٣ شهور'],[365,'كل سنة']];
+const FUs=()=>{const c=CRM();c.fu=c.fu||[];c.fuA=c.fuA||{};return c.fu};
+const waLink=(ph,t)=>{let d=String(ph||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('05'))d='966'+d.slice(1);else if(/^5\d{8}$/.test(d))d='966'+d;return 'https://wa.me/'+d+'?text='+encodeURIComponent(t)};
+const fuMsg=x=>{const n=firstName(x.name)||'',h='هلا'+(n?' '+n:'')+'، ';
+ if(x.kind==='owe')return h+'أذكرك بالمبلغ المتبقي'+(x.amount?' '+SAR(x.amount):'')+(x.need?' عن '+x.need:'')+'. إذا حولت أرسل لي صورة الإيصال، وأي شي تحتاجه أنا معك.'+(F&&F.co&&F.co.iban?'\nالآيبان: '+F.co.iban:'');
+ if(x.kind==='offer')return h+'بخصوص '+(x.need||'طلبك')+'، حبيت أتابع معك: نبدأ لك؟ وأي استفسار أنا جاهز.';
+ if(x.kind==='task')return h+'بخصوص '+(x.need||'معاملتك')+'، أتابعها لك وأي جديد أبلغك فيه أول بأول.';
+ return h+'أذكرك بـ'+(x.need||'موعدك')+(x.due&&x.due>=lday()?' بتاريخ '+dAr(x.due):'')+'. إذا تبغى نخلصها لك أنا جاهز.'};
+/* money people owe: invoices not fully paid + orders waiting for the transfer */
+function fuAuto(){if(!F)return[];FUs();const A=CRM().fuA,out=[];
+ live(F.invoices).forEach(v=>{const rest=r2(invCalc(v).total-invPaid(v));if(rest>0.009&&v.cust&&v.cust.phone)out.push({auto:1,id:'inv:'+v.no,kind:'owe',name:v.cust.name||'',phone:v.cust.phone,amount:rest,need:'فاتورة '+v.no,due:v.date||lday()})});
+ orders.filter(o=>o.status==='pay').forEach(o=>out.push({auto:1,id:'ord:'+o.no,kind:'owe',name:o.name||'',phone:o.phone,amount:oVal(o),need:'طلب '+o.no+((o.items||[]).length?' · '+(o.items||[]).map(l=>l.name).join('، '):''),due:addD(String(o.at).slice(0,10),1)}));
+ return out.map(x=>{const a=A[x.id]||{};x.snooze=a.snooze;x.log=a.log||[];x.done=!!a.done;return x}).filter(x=>!x.done)}
+const fuDay=x=>x.snooze||x.due||'';
+const fuOpen=()=>FUs().filter(x=>!x.done).concat(fuAuto());
+const fuIsDue=x=>{const d=fuDay(x);return !!d&&d<=lday()};
+function fuDueN(){try{return F?fuOpen().filter(fuIsDue).length:0}catch(e){return 0}}
+const fuSort=L=>L.sort((a,b)=>String(fuDay(a)||'9').localeCompare(String(fuDay(b)||'9'))||(+b.amount||0)-(+a.amount||0));
+function fuSnap(){const t=lday();return {today:t,open:fuSort(fuOpen()).slice(0,40).map(x=>({name:x.name,type:FUK[x.kind][0],need:x.need,amount:+x.amount||0,due:fuDay(x)||null,lateDays:fuDay(x)&&fuDay(x)<t?Math.round((new Date(t)-new Date(fuDay(x)))/864e5):0,lastAction:(x.log&&x.log[0])?x.log[0].t+' '+String(x.log[0].at).slice(0,10):null})),
+ owedTotal:r2(fuOpen().filter(x=>x.kind==='owe').reduce((s,x)=>s+(+x.amount||0),0)),
+ interestedNoFollowup:fuGaps().slice(0,15).map(c=>({name:c.name,class:CLS[c.cls][0],lastService:c.svc||null}))}}
+/* customers worth a call that have no open follow-up */
+function fuGaps(){const has=new Set(fuOpen().map(x=>pkey(x.phone)));return customers().filter(c=>['hot','cold','vip'].includes(c.cls)&&!has.has(c.k)).sort((a,b)=>({hot:0,vip:1,cold:2}[a.cls]-{hot:0,vip:1,cold:2}[b.cls]))}
+let fuT='today',fuC='hot',fuAI='';
+function fuFind(id){return FUs().find(x=>x.id===id)||fuAuto().find(x=>x.id===id)}
+function fuLog(x,t){const e={t,at:new Date().toISOString()};if(x.auto){const A=CRM().fuA;const a=A[x.id]||(A[x.id]={});a.log=[e].concat(a.log||[]).slice(0,10)}else x.log=[e].concat(x.log||[]).slice(0,10)}
+function fuSet(x,k,v){if(x.auto){const A=CRM().fuA;(A[x.id]||(A[x.id]={}))[k]=v}else x[k]=v}
+const fuCard=x=>{const d=fuDay(x),t=lday(),late=d&&d<t?Math.round((new Date(t)-new Date(d))/864e5):0,isT=d===t;
+ const c=customers().find(z=>z.k===pkey(x.phone)),msg=x.msg||fuMsg(x);
+ return '<div class="fuc'+(x.done?' fdone':late?' late':isT?' tod':'')+'"><div class="fuh"><div class="fun"><b>'+E(x.name||x.phone)+'</b><small dir="ltr">'+E(x.phone)+'</small><div class="fpills"><span class="pill '+FUK[x.kind][1]+'">'+FUK[x.kind][0]+'</span>'+(c?'<span class="pill '+CLS[c.cls][1]+'">'+CLS[c.cls][0]+'</span>':'')+(x.tag?'<span class="pill">#'+E(x.tag)+'</span>':'')+(x.every?'<span class="pill">'+E((FUREP.find(r=>r[0]===x.every)||[0,''])[1])+'</span>':'')+(x.auto?'<span class="pill">من '+(x.id.startsWith('inv')?'الفواتير':'الطلبات')+'</span>':'')+'</div></div>'+
+ '<div class="fud">'+(x.done?'<span>تمت '+E(dAr(x.doneAt))+'</span>':d?(late?'<b class="lt">متأخر '+late+' يوم</b>':isT?'<b class="td2">اليوم</b>':'<span>'+E(dAr(d))+'</span>'):'<span>بدون موعد</span>')+(+x.amount?'<b class="amt">'+SAR(x.amount)+'</b>':'')+'</div></div>'+
+ (x.need?'<p class="fneed">'+E(x.need)+'</p>':'')+
+ (!x.done?'<div class="bubble fb">'+E(msg).replace(/\n/g,'<br>')+'</div><div class="fact"><a class="btn gold" data-fusend="'+E(x.id)+'" href="'+E(waLink(x.phone,msg))+'" target="_blank" rel="noopener">'+ic('wa')+'أرسل واتساب</a><button class="btn sec" data-fudone="'+E(x.id)+'">✓ تم</button><button class="btn sec" data-fusnz="'+E(x.id)+'">أجّل</button>'+(x.auto?'':'<button class="btn icon sec" data-fued="'+E(x.id)+'" aria-label="تعديل">'+ic('edit')+'</button>')+'</div>':'')+
+ (x.log&&x.log.length?'<small class="flog">آخر إجراء: '+E(x.log[0].t)+' · '+E(ago(x.log[0].at))+'</small>':'')+'</div>'};
+V.fu=()=>'<div id="fuRoot"><div class="empty">جاري التحميل…</div></div>';
+after.fu=async()=>{await finLoad();FUs();if(tab!=='fu')return;drawFu()};
+function drawFu(){const t=lday(),O=fuOpen(),late=O.filter(x=>fuDay(x)&&fuDay(x)<t),tod=O.filter(x=>fuDay(x)===t),wk=O.filter(x=>fuDay(x)>t&&fuDay(x)<=addD(t,7)),owe=O.filter(x=>x.kind==='owe'),oweT=r2(owe.reduce((s,x)=>s+(+x.amount||0),0)),gaps=fuGaps();
+ const T=[['today','اليوم'+(late.length+tod.length?' ('+(late.length+tod.length)+')':'')],['owe','أطلبهم'+(owe.length?' ('+owe.length+')':'')],['next','القادمة'],['cls','تصنيف العملاء'],['done','المنتهية']];
+ let L=[];if(fuT==='today')L=fuSort(late.concat(tod));else if(fuT==='owe')L=fuSort(owe);else if(fuT==='next')L=fuSort(O.filter(x=>!fuDay(x)||fuDay(x)>t));else if(fuT==='done')L=FUs().filter(x=>x.done).sort((a,b)=>String(b.doneAt).localeCompare(String(a.doneAt))).slice(0,60);
+ const plan=[];if(late.length)plan.push('🔴 '+late.length+' متابعة متأخرة، ابدأ فيها');if(tod.length)plan.push('🟡 '+tod.length+' متابعة موعدها اليوم');if(oweT)plan.push('💳 مبالغ تطلبها: '+SAR(oweT)+' من '+owe.length+' عميل');const hot=gaps.filter(c=>c.cls==='hot');if(hot.length)plan.push('🔥 '+hot.length+' عميل مهتم ما أكمل وما له متابعة');if(wk.length)plan.push('📅 '+wk.length+' متابعة خلال الأسبوع');
+ $('#fuRoot').innerHTML='<div class="kpis fk">'+kp(late.length,'متأخرة',late.length?'k-bad':'k-ok','')+kp(tod.length,'اليوم','k-a','')+kp(SAR(oweT),'أطلبها','k-p',owe.length+' عميل')+kp(wk.length,'هذا الأسبوع','k-ok','')+'</div>'+
+ '<div class="panel fplan"><div class="ph"><h3>خطة اليوم</h3><div class="tbar" style="margin:0"><button class="btn gold" id="fuNew">'+ic('plus')+'متابعة جديدة</button><button class="btn sec" id="fuAsk">✨ رتّب يومي</button></div></div>'+(plan.length?'<ul class="fpl">'+plan.map(p=>'<li>'+E(p)+'</li>').join('')+'</ul>':'<p class="hint" style="margin:0">ما عندك شي متأخر. أضف متابعة لأي عميل عنده معاملة أو موعد، والبرنامج يذكرك ويكتب له الرسالة.</p>')+(fuAI?'<div class="am b fai">'+fmtAI(fuAI)+'</div>':'')+'</div>'+
+ subTabs(fuT,T,'fut')+'<div id="fuB">'+(fuT==='cls'?fuClsHTML():L.length?'<div class="fgrid">'+L.map(fuCard).join('')+'</div>':'<div class="empty">'+({today:'ما عندك متابعات اليوم 👌',owe:'ما فيه أحد تطلبه فلوس.',next:'ما فيه متابعات قادمة.',done:'ما خلصت متابعات للحين.'}[fuT])+'</div>')+'</div>';
+ const R=$('#fuRoot');
+ R.querySelector('.stabs').onclick=e=>{const b=e.target.closest('[data-fut]');if(b){fuT=b.dataset.fut;drawFu()}};
+ $('#fuNew').onclick=()=>fuForm();
+ $('#fuAsk').onclick=async()=>{const b=$('#fuAsk');b.disabled=true;b.textContent='جاري الترتيب…';let r=null,err='';try{r=await askAI('fu','رتب لي متابعات اليوم بالأولوية: مين أكلم أول ولماذا، ورسالة قصيرة لكل واحد. وبعدها مين من المهتمين لازم أتابعه.')}catch(e){err=e.message}
+  fuAI=r||(err?'صار خطأ: '+err:'الذكاء الاصطناعي غير مفعّل للحين. يشتغل لما تضيف ANTHROPIC_API_KEY في Vercel. الخطة اللي فوق مبنية على أرقامك وتشتغل دائمًا.');drawFu()};
+ R.querySelectorAll('[data-fucls]').forEach(b=>b.onclick=()=>{fuC=b.dataset.fucls;drawFu()});
+}
+function fuClsHTML(){const cs=customers(),has=new Set(fuOpen().map(x=>pkey(x.phone))),cnt={};cs.forEach(c=>cnt[c.cls]=(cnt[c.cls]||0)+1);
+ const L=cs.filter(c=>c.cls===fuC);
+ const tip={hot:'طلبوا وما كملوا الدفع: كلمهم اليوم.',vip:'أفضل عملائك: تابعهم بعروض خاصة.',rep:'رجعوا لك أكثر من مرة.',new:'عملاء جدد هالشهر: تابع رضاهم.',cold:'ما طلبوا من ٦٠ يوم: رجّعهم بعرض.',lead:'أضفتهم وما طلبوا للحين.',cust:'عملاء عاديين.'};
+ return '<div class="chips">'+Object.entries(CLS).map(([k,v])=>'<button class="chip" data-fucls="'+k+'" aria-pressed="'+(k===fuC)+'">'+v[0]+' ('+(cnt[k]||0)+')</button>').join('')+'</div><p class="hint">'+E(tip[fuC]||'')+' التصنيف تلقائي من طلباتهم، وتقدر تضيف وسوم من التسويق ← العملاء.</p>'+
+ (L.length?'<div class="list">'+L.slice(0,200).map(c=>'<div class="crow"><div><b>'+E(c.name||c.phone)+(has.has(c.k)?' <span class="pill st-work">له متابعة</span>':'')+'</b><small>'+E(c.phone)+(c.svc?' · '+E(c.svc.split('،')[0]):'')+' · '+c.n+' طلب'+(c.spent?' · '+SAR(c.spent):'')+'</small></div><span style="display:flex;gap:6px"><button class="btn sec" data-fuadd="'+E(c.phone)+'" data-funame="'+E(c.name||'')+'" data-fukind="'+(c.cls==='hot'?'offer':'remind')+'" data-funeed="'+E(c.cls==='hot'?(c.svc||'طلبه').split('،')[0]:c.cls==='cold'?'عرض للعملاء السابقين':'')+'">'+ic('bell')+'متابعة</button><a class="btn icon sec" href="'+E(waLink(c.phone,'هلا '+firstName(c.name)+'، '))+'" target="_blank" rel="noopener" aria-label="واتساب">'+ic('wa')+'</a></span></div>').join('')+'</div>':'<div class="empty">ما فيه عملاء بهذا التصنيف.</div>')}
+function fuForm(x,pre){const isNew=!x;x=x||Object.assign({kind:'remind',due:lday(1),every:0},pre||{});const tags=CRM().tags;
+ openForm(isNew?'متابعة جديدة':'تعديل المتابعة',
+  fi('phone','رقم الجوال *',x.phone||'',{dir:'ltr',h:'مثل 0551234567'})+fi('name','الاسم',x.name||'')+
+  fi('kind','النوع',x.kind,{t:'select',opts:Object.entries(FUK).map(([k,v])=>[k,v[0]])})+
+  fi('need','وش عنده؟ *',x.need||'',{t:'textarea',rows:2,h:'مثل: تجديد إقامة عامل، أو باقي مبلغ نقل الكفالة'})+
+  fi('amount','المبلغ اللي تطلبه (اختياري)',x.amount||'',{type:'number'})+
+  '<label class="f">متى أذكرك؟<span class="chips" id="fuQ" style="margin:4px 0 6px">'+[[0,'اليوم'],[1,'بكرة'],[3,'بعد ٣ أيام'],[7,'أسبوع'],[30,'شهر']].map(q=>'<button type="button" class="chip sm" data-fuq="'+q[0]+'">'+q[1]+'</button>').join('')+'</span><input name="due" type="date" value="'+E(x.due||'')+'"></label>'+
+  fi('every','التكرار',x.every||0,{t:'select',opts:FUREP,h:'للأشياء اللي تتكرر مثل تجديد سنوي أو دفعة شهرية'})+
+  fi('tag','تصنيف (وسم)',x.tag||'',{t:'select',opts:[['','بدون']].concat(tags)})+
+  fi('msg','الرسالة',x.msg||'',{t:'textarea',rows:4,h:'اتركها فاضية ويكتبها البرنامج تلقائيًا حسب النوع'})+
+  '<div class="tbar" style="margin:0"><button type="button" class="btn sec" id="fuGen">✍️ اكتبها لي</button><button type="button" class="btn sec" id="fuAIw">✨ بالذكاء الاصطناعي</button></div>',
+  async f=>{if(!need(f,['phone','need']))return false;const ph=fv(f,'phone'),k=pkey(ph);if(!k&&ph.replace(/\D/g,'').length<8){toast('رقم الجوال غير صحيح');f.elements.phone.focus();return false}
+   Object.assign(x,{phone:k||ph,name:fv(f,'name'),kind:fv(f,'kind'),need:fv(f,'need'),amount:r2(+fv(f,'amount')||0)||'',due:fv(f,'due'),every:+fv(f,'every')||0,tag:fv(f,'tag'),msg:fv(f,'msg')});delete x.snooze;
+   if(isNew){x.id=uid('f');x.at=new Date().toISOString();x.log=[];FUs().unshift(x)}
+   const cr=CRM();if(k){const ct=cr.contacts[k]||(cr.contacts[k]={at:new Date().toISOString(),src:'manual',tags:[],opt:false});if(x.name&&!ct.name)ct.name=x.name;ct.phone=ct.phone||x.phone;if(x.tag&&!(ct.tags||[]).includes(x.tag))ct.tags=(ct.tags||[]).concat(x.tag)}
+   if(tab!=='fu')tab='fu';return finSave(isNew?'تمت الإضافة، وبذكرك في موعدها':'تم الحفظ')},
+  isNew?'':'<button class="btn danger" id="fuDel" type="button">حذف</button>');
+ const f=$('#fF'),cur=()=>({name:fv(f,'name'),kind:fv(f,'kind'),need:fv(f,'need'),amount:+fv(f,'amount')||0,due:fv(f,'due')});
+ $('#fuQ').onclick=e=>{const b=e.target.closest('[data-fuq]');if(b)f.elements.due.value=addD(lday(),+b.dataset.fuq)};
+ f.elements.phone.addEventListener('change',()=>{const c=customers().find(z=>z.k===pkey(f.elements.phone.value));if(c&&!f.elements.name.value)f.elements.name.value=c.name||''});
+ $('#fuGen').onclick=()=>{f.elements.msg.value=fuMsg(cur())};
+ $('#fuAIw').onclick=async()=>{const b=$('#fuAIw'),c=cur();b.disabled=true;b.textContent='يكتب…';let r=null;try{r=await askAI('fu','اكتب رسالة واتساب واحدة قصيرة ومهذبة باللهجة السعودية لعميل اسمه "'+(c.name||'العميل')+'". النوع: '+FUK[c.kind][0]+'. وش عنده: '+(c.need||'-')+(c.amount?'. المبلغ المطلوب: '+c.amount+' ريال':'')+'. أعطني نص الرسالة فقط، بدون مقدمة ولا شرح ولا "الخطوة الجاية".')}catch(e){}
+  b.disabled=false;b.textContent='✨ بالذكاء الاصطناعي';if(r){f.elements.msg.value=r.replace(/الخطوة الجاية:[\s\S]*$/,'').trim()}else{f.elements.msg.value=fuMsg(c);toast('الذكاء الاصطناعي غير مفعّل، كتبتها لك بالقالب')}};
+ const d=$('#fuDel');if(d)d.onclick=async()=>{if(await ask('تحذف هذي المتابعة؟')){const L=FUs(),i=L.indexOf(x);if(i>=0)L.splice(i,1);await finSave('تم الحذف');$('#fC').click();go()}};
+}
+function fuSnooze(x){openForm('تأجيل المتابعة',fi('d','أذكرك بعد',1,{t:'select',opts:[[1,'يوم (بكرة)'],[2,'يومين'],[3,'٣ أيام'],[7,'أسبوع'],[14,'أسبوعين'],[30,'شهر']]}),async f=>{const n=+fv(f,'d')||1;fuSet(x,'snooze',addD(lday(),n));fuLog(x,'تأجيل '+n+' يوم');return finSave('تمام، بذكرك '+(n===1?'بكرة':'بعد '+n+' يوم'))})}
+document.addEventListener('click',async e=>{
+ const a=e.target.closest('[data-fuadd]');if(a){$('#drawer').classList.remove('on');$('#ov').classList.remove('on');await finLoad();setTimeout(()=>fuForm(null,{phone:a.dataset.fuadd,name:a.dataset.funame||'',kind:a.dataset.fukind||'remind',need:a.dataset.funeed||''}),a.closest('#drawer')?300:0);return}
+ const s=e.target.closest('[data-fusend]');if(s){const x=fuFind(s.dataset.fusend);if(x){fuLog(x,'أرسلت واتساب');if(x.snooze&&x.snooze<lday())fuSet(x,'snooze',lday());finSave();setTimeout(()=>{toast('بعد ما ترسل: اضغط "تم" أو "أجّل"');if(tab==='fu')drawFu()},800)}return}
+ const d=e.target.closest('[data-fudone]');if(d){const x=fuFind(d.dataset.fudone);if(!x)return;
+  if(x.auto){if(!(await ask(x.id.startsWith('ord')?'تخفيها من "أطلبهم"؟ (لاعتماد الدفع افتح الطلب واعتمده)':'تخفيها من "أطلبهم"؟ (لتسجيل الدفعة سوّ سند قبض للفاتورة)')))return;fuSet(x,'done',lday());await finSave('تم');drawFu();return}
+  if(x.every){x.due=addD(fuDay(x)>lday()?fuDay(x):lday(),x.every);delete x.snooze;fuLog(x,'تمت، والتذكير الجاي '+x.due);await finSave('تمت ✓ وبذكرك مرة ثانية '+dAr(x.due))}
+  else{x.done=true;x.doneAt=new Date().toISOString();fuLog(x,'تمت');await finSave('تمت ✓')}
+  drawFu();side();return}
+ const z=e.target.closest('[data-fusnz]');if(z){const x=fuFind(z.dataset.fusnz);if(x)fuSnooze(x);return}
+ const ed=e.target.closest('[data-fued]');if(ed){const x=fuFind(ed.dataset.fued);if(x)fuForm(x)}
+});
+/* once a day when the app opens: remind about what's due */
+async function fuDaily(){try{await finLoad();side();const n=fuDueN();if(!n)return;const k='hz.fuN';if(localStorage.getItem(k)===lday())return;localStorage.setItem(k,lday());
+ toast('عندك '+n+' متابعة اليوم 🔔');
+ if(Notification.permission==='granted'&&swReg)swReg.showNotification('متابعات اليوم',{body:'عندك '+n+' متابعة تنتظرك. افتحها ورسائلها جاهزة.',icon:'/assets/app/icon-192.png',tag:'fu-day',dir:'rtl',lang:'ar',data:{url:'/admin#fu'}})}catch(e){}}
+
 /* ================= AI ADVISORS ================= */
 const ADV={
  camp:{n:'خبير الحملات والإعلانات',ic:'📣',d:'يحلل القنوات والحملات والصرف، ويقول لك وين تحط فلوسك.',p:'أنت خبير حملات إعلانية وتسويق أداء في السوق السعودي (تيك توك، سناب، حراج، واتساب، إنستقرام، قوقل). تحلل أرقام الحملات والقنوات والعائد على الإعلان، وتقترح توزيع الميزانية، وأفكار حملات قابلة للتنفيذ هالأسبوع، ومتى توقف حملة.',q:['وين أصرف ميزانية الشهر الجاي؟','أي حملة أوقف وأي حملة أزيد؟','اقترح حملة لتجديد الإقامات']},
  cust:{n:'خبير العملاء والتصنيف',ic:'👥',d:'يقسّم عملاءك ويقول لك مين تراسل ووش تقول له.',p:'أنت خبير إدارة علاقات العملاء والولاء. تحلل تصنيف العملاء (مميز، متكرر، جديد، مهتم ما أكمل، خامل، محتمل) والوسوم ونسب التحويل، وتقترح شرائح ورسائل واتساب مخصصة لكل شريحة وتوقيت الإرسال، وطرق رفع التكرار والتقييمات.',q:['مين أراسل هالأسبوع ووش أقول لهم؟','كيف أرجّع العملاء الخاملين؟','وش الوسوم اللي أحتاجها لتصنيف أفضل؟']},
  fin:{n:'المستشار المالي',ic:'💼',d:'يتابع الهدف الشهري والمصروفات والتسعير والسيولة.',p:'أنت مستشار مالي لمنشأة خدمات صغيرة في السعودية. تحلل المبيعات والمصروفات والهدف الشهري والوتيرة والمستحقات والميزانيات، وتعطي خطة عملية لتحقيق الهدف، وتنبه لأي مصروف مرتفع، وتقترح تحسين التسعير والهامش والسيولة. لا تعطي فتاوى ضريبية قاطعة، وانصح بمراجعة محاسب للأمور الرسمية.',q:['كيف أحقق هدف هذا الشهر؟','وش المصروفات اللي أقدر أخففها؟','هل أسعاري مناسبة؟']},
  content:{n:'كاتب المحتوى التسويقي',ic:'✍️',d:'يكتب لك هوكات تيك توك، ورسائل واتساب، وإعلانات حراج بأسلوبك.',p:'أنت كاتب محتوى تسويقي سعودي باللهجة البيضاء لحساب "حمزة للخدمات الإلكترونية" في تيك توك وواتساب وحراج. تكتب هوكات قوية لأول ٣ ثواني، وسكربتات قصيرة، ورسائل عروض واتساب، وإعلانات حراج، مبنية على الخدمات والمنتجات الفعلية. صادق، بدون وعود مبالغة أو ضمانات قبول.',q:['اكتب ٥ هوكات تيك توك لأكثر خدمة تنباع','اكتب رسالة عرض واتساب لعملائي الخاملين','اكتب إعلان حراج للخدمة الأكثر طلبًا']}};
-let aiR='camp';const aiHist={};
+ ADV.fu={n:'مدير المتابعة',ic:'🗂️',d:'يرتب لك يومك: مين تكلم، مين تطلبه، ووش تقول له.',p:'أنت مدير متابعة ومنظم شغل لمكتب خدمات إلكترونية سعودي (تعقيب، قوى، مدد، أبشر، سجلات). معك قائمة المتابعات المفتوحة والمتأخرة والمبالغ المطلوبة من العملاء وتصنيف العملاء. ترتب الأولويات حسب التأخير والمبلغ وقيمة العميل، وتقول مين يتكلم اليوم وبأي ترتيب، وتكتب رسالة واتساب قصيرة ومهذبة لكل واحد، وتنبه لأي عميل مهتم ما أحد تابعه.',q:['رتب لي متابعات اليوم بالأولوية','مين أطلبه فلوس وكيف أكلمه بدون إحراج؟','مين من العملاء المهتمين ما تابعته؟']};
+let aiR='fu';const aiHist={};
 function snapshot(){const cs=customers(),m=thisM(),P=pace(m),pm=prevM(m),PS=salesIn(...mRange(pm));
  const by={};orders.forEach(o=>{const k=String(o.src||'direct').split('/')[0];const b=by[k]||(by[k]={orders:0,paid:0,revenue:0});b.orders++;if(isPaid(o)){b.paid++;b.revenue=r2(b.revenue+oVal(o))}});
  const svc={};orders.forEach(o=>(o.items||[]).forEach(l=>{const s=svc[l.name]||(svc[l.name]={orders:0,paid:0});s.orders++;if(isPaid(o))s.paid++}));
@@ -1057,6 +1174,7 @@ function snapshot(){const cs=customers(),m=thisM(),P=pace(m),pm=prevM(m),PS=sale
   campaigns:F.campaigns.slice(0,15).map(c=>{const O=campOrders(c),Pd=O.filter(isPaid),rev=r2(Pd.reduce((s,o)=>s+oVal(o),0)),sp=campSpend(c);return{name:c.name,kind:c.kind,channel:srcName(c.src),budget:c.budget||0,spend:sp,orders:O.length,paid:Pd.length,revenue:rev,roas:sp?r2(rev/sp):null,status:c.done?'منتهية':'نشطة'}}),
   expensesByCategory:ex,budgets:B,receivables:r2(live(F.invoices).reduce((s,v)=>s+Math.max(0,invCalc(v).total-invPaid(v)),0)),
   broadcasts:CRM().bc.slice(0,5).map(b=>({date:String(b.at).slice(0,10),audience:b.aud,count:b.n,mode:b.mode})),
+  followups:fuSnap(),
   alerts:insights().map(x=>x.t)}}
 async function askAI(role,q){const a=ADV[role],snap=snapshot();
  const sys=a.p+'\nتخاطب صاحب المنشأة حمزة باللهجة السعودية البيضاء، بإيجاز وبنقاط واضحة، وتبني كل توصية على الأرقام المرفقة وتذكر الرقم اللي اعتمدت عليه. إذا البيانات قليلة قل هذا بصراحة واقترح وش يسجل. لا تخترع أرقام أو عملاء. لا تتجاوز ٢٥٠ كلمة. اختم بـ"الخطوة الجاية:" وخطوة وحدة محددة.\nبيانات المنشأة الحالية (JSON):\n'+JSON.stringify(snap);
@@ -1072,14 +1190,14 @@ function drawAI(){const a=ADV[aiR],h=aiHist[aiR]||[];
  '<div class="grid2 g21"><div class="panel chatp"><div class="ph"><h3>'+a.ic+' '+a.n+'</h3>'+(h.length?'<button class="btn sec" id="aiClr">محادثة جديدة</button>':'')+'</div><div class="aimsgs" id="aiM">'+(h.length?h.map(m=>'<div class="am '+(m.role==='user'?'u':'b')+'">'+fmtAI(m.content)+'</div>').join(''):'<div class="am b">هلا حمزة 👋 أنا '+a.n+'. شفت أرقامك الحالية، اسألني أو اختر سؤال جاهز.</div>')+'</div>'+
  '<div class="chips" style="margin:10px 0">'+a.q.map(q=>'<button class="chip sm" data-aq="'+E(q)+'">'+E(q)+'</button>').join('')+'<button class="chip sm" data-aq="حلل وضعي الحالي وأعطني أهم ٣ قرارات">📊 تحليل شامل</button></div>'+
  '<div class="aiin"><textarea id="aiQ" rows="2" placeholder="اكتب سؤالك…"></textarea><button class="btn gold" id="aiS">اسأل</button></div><p class="hint" id="aiN" style="margin-top:6px"></p></div>'+
- '<div class="panel"><h3>تنبيهات وتوصيات تلقائية</h3><p class="hint" style="margin:-6px 0 10px">مبنية على أرقامك مباشرة، تشتغل دائمًا.</p>'+insHTML(insights().filter(x=>aiR==='fin'?/🎯|📊|📄|💸/.test(x.ic):aiR==='cust'?/⏰|🔁|⭐|💳|🧾/.test(x.ic):aiR==='camp'?/📈|⚠️|💸|🚀/.test(x.ic):true))+'</div></div>';
+ '<div class="panel"><h3>تنبيهات وتوصيات تلقائية</h3><p class="hint" style="margin:-6px 0 10px">مبنية على أرقامك مباشرة، تشتغل دائمًا.</p>'+insHTML(insights().filter(x=>aiR==='fin'?/🎯|📊|📄|💸/.test(x.ic):aiR==='fu'?/⏰|💳|🧾|🔔/.test(x.ic):aiR==='cust'?/⏰|🔁|⭐|💳|🧾/.test(x.ic):aiR==='camp'?/📈|⚠️|💸|🚀/.test(x.ic):true))+'</div></div>';
  const box=$('#aiM');box.scrollTop=box.scrollHeight;
  $('#aiRoot').querySelector('.advs').onclick=e=>{const b=e.target.closest('[data-adv]');if(b){aiR=b.dataset.adv;drawAI()}};
  const send=async q=>{q=(q||'').trim();if(!q)return;const H=(aiHist[aiR]=aiHist[aiR]||[]);box.insertAdjacentHTML('beforeend','<div class="am u">'+E(q)+'</div><div class="am b typing"><i></i><i></i><i></i></div>');box.scrollTop=box.scrollHeight;$('#aiS').disabled=true;$('#aiQ').value='';
   let t=null,err='';try{t=await askAI(aiR,q)}catch(e){err=e.message}
   box.querySelector('.typing').remove();$('#aiS').disabled=false;
   if(t){H.push({role:'user',content:q},{role:'assistant',content:t});box.insertAdjacentHTML('beforeend','<div class="am b">'+fmtAI(t)+'</div>')}
-  else{box.insertAdjacentHTML('beforeend','<div class="am b">'+(err?'صار خطأ: '+E(err):'المستشار الذكي يتفعل بعد الإطلاق لما تضيف مفتاح الذكاء الاصطناعي (ANTHROPIC_API_KEY) في إعدادات Vercel. للحين شوف التوصيات التلقائية جنبي، وهي مبنية على أرقامك.')+'</div>')}
+  else{box.insertAdjacentHTML('beforeend','<div class="am b">'+(err?'صار خطأ: '+E(err):'المستشار الذكي يحتاج مفتاح الذكاء الاصطناعي: أضف ANTHROPIC_API_KEY في Vercel ← Settings ← Environment Variables وأعد النشر. للحين شوف التوصيات التلقائية جنبي، وهي مبنية على أرقامك.')+'</div>')}
   box.scrollTop=box.scrollHeight;const c=$('#aiClr');if(!c&&H.length)drawAI()};
  $('#aiS').onclick=()=>send($('#aiQ').value);
  $('#aiQ').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send($('#aiQ').value)}};
@@ -1185,7 +1303,7 @@ function newChat(){
  if(waLocal()){toast('بدء محادثة جديدة يكون بقالب معتمد بعد الربط');return}
  tplPicker(null,null)}
 /* unread badge everywhere in the panel */
-setInterval(async()=>{if(!KEY||HZ.mode!=='server'||document.hidden||tab==='chat')return;const before=waUnread();await waLoadChats();if(waUnread()!==before)side()},30000);
+
 document.addEventListener('click',e=>{const b=e.target.closest('[data-chat]');if(!b)return;$('#drawer').classList.remove('on');$('#ov').classList.remove('on');wc.cur=WAN(b.dataset.chat);wc.msgs=[];tab='chat';go()});
 
 V.backup=()=>'<div class="panel"><h3>نسخة احتياطية</h3><p class="hint" style="margin:-6px 0 12px">انسخ النص واحفظه في ملف عندك. تقدر ترجعه في أي وقت.</p><textarea id="bk" rows="8" dir="ltr" readonly style="font-size:12px">'+E(JSON.stringify(D))+'</textarea><div class="tbar" style="margin-top:10px"><button class="btn" id="bkC">نسخ</button><a class="btn sec" id="bkD" download="hamzah-site-backup.json">تحميل ملف</a></div></div>'+
@@ -1234,9 +1352,10 @@ async function appInit(){
  $('#instBtn').onclick=async()=>{if(instEvt){instEvt.prompt();await instEvt.userChoice;instEvt=null;instUI();return}
   helpBox('ثبّت التطبيق على الآيفون','<ol class="steps2"><li>افتح '+E(location.host)+'/admin في <b>Safari</b>.</li><li>اضغط زر المشاركة '+ic('ext')+'.</li><li>اختر <b>إضافة إلى الشاشة الرئيسية</b> ثم <b>إضافة</b>.</li></ol><p class="hint">يطلع لك تطبيق "إدارة حمزة" بأيقونته، ويفتح بدون شريط المتصفح.</p>')};
  if('serviceWorker' in navigator&&HZ.mode==='server'){try{swReg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});await navigator.serviceWorker.ready;const sub=swReg.pushManager&&await swReg.pushManager.getSubscription();pushOn=!!sub&&Notification.permission==='granted';bellUI()}catch(e){}
-  navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='refresh-orders')checkNew();if(d.type==='open'){tab='orders';go();checkNew()}})}
+  navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='refresh-orders')checkNew();if(d.type==='open'){tab=(String(d.url||'').split('#')[1])||'orders';go();checkNew()}})}
  clearInterval(window._nw);window._nw=setInterval(()=>{if(!document.hidden)checkNew()},25000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkNew();try{navigator.clearAppBadge&&orders.filter(o=>['new','pay','verify'].includes(o.status)).length===0&&navigator.clearAppBadge()}catch(e){}}});
+ fuDaily();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkNew();fuDaily();try{navigator.clearAppBadge&&orders.filter(o=>['new','pay','verify'].includes(o.status)).length===0&&navigator.clearAppBadge()}catch(e){}}});
 }
 window.hzCheckNew=()=>checkNew();
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;instUI()});
