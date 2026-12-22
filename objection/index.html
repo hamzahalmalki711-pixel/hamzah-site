@@ -271,7 +271,7 @@ function plan(c){let a=ag(c.ag);const cus=c.ag==='zatca'&&isCus(c),d15=cus&&due(
  return{a,d,left,r,w,steps,warn,m}}
 const evList=()=>[...new Set(['نسخة قرار المخالفة',...labEv(),...G.filter(x=>S.gr.includes(x[0])).flatMap(x=>x[2]),...($('fixed').value==='yes'?['إثبات التصحيح بتاريخه']:[]),'تفويض أو وكالة إذا الرافع غير صاحب المخالفة'])];
 const cur=()=>({...Object.fromEntries(F.map(i=>[i,$(i).value])),severe:$('severe').checked,gr:S.gr,ev:S.ev});
-function ticket(){const c=cur(),p=plan(c),l=p.left;
+function ticket(){if(window.HOST?.hide?.()){$('days').textContent='؟';$('days').className='';$('route').textContent='تجربتك المجانية';$('until').textContent='مخالفة وحدة. عبّ البيانات واضغط التالي، وتطلع لك مهلتك ومسارك.';$('tbody').innerHTML='';return}const c=cur(),p=plan(c),l=p.left;
  $('days').textContent=l===null?'–':l<0?'0':l;$('days').className=l!==null&&l<=10?'hot':'';
  $('route').textContent=l===null?'أدخل تاريخ التبليغ':p.r;
  $('until').textContent=l===null?'ويطلع لك كم باقي على المهلة':l<0?'انتهت '+fd(p.d):(p.a.conf==='gen'?'يوم، موعد أمان ':'يوم باقي، آخر موعد ')+fd(p.d);
@@ -288,9 +288,10 @@ function keep(){marks();try{localStorage.setItem('obj-draft',JSON.stringify({...
 // الخطوات
 function marks(){const c=cur(),ok=[c.date&&c.vio&&c.client,c.date&&S.step>2,(c.gr.length||c.valid==='yes')&&c.facts,c.draft,S.id];document.querySelectorAll('#stp button').forEach((b,i)=>{b.classList.toggle('ok',!!ok[i]);i+1===S.step?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')})}
 function step(n,mv){S.step=Math.min(5,Math.max(1,+n||1));for(let i=1;i<6;i++)$('st'+i).hidden=i!==S.step;$('bk').hidden=S.step===1;$('nx').hidden=S.step===5;$('nx').textContent=['','التالي: المسار','التالي: الأسباب','التالي: المذكرة','التالي: الملف'][S.step]||'';$('de').hidden=true;keep();if(mv){$('st'+S.step).scrollIntoView();$('st'+S.step).firstElementChild.focus({preventScroll:true})}}
-$('stp').onclick=e=>{const b=e.target.closest('[data-s]');if(b)step(b.dataset.s,1)};
+const adv=async n=>{n=+n;if(S.step===1&&n>1&&window.HOST?.hide?.()){if(!$('date').value&&!ag($('ag').value).end){$('de').hidden=false;$('date').focus();return}if($('vio').value.trim().length<5){$('ps').textContent='اكتب نص المخالفة أولًا.';$('vio').focus();return}const p=plan(cur());if(!await HOST.begin($('ag').selectedOptions[0].text+': '+(p.left===null?p.r:p.r+(p.left<0?'، فات الموعد':'، باقي '+dw(p.left)))))return;ticket()}step(n,1)};
+$('stp').onclick=e=>{const b=e.target.closest('[data-s]');if(b)adv(b.dataset.s)};
 $('bk').onclick=()=>step(S.step-1,1);
-$('nx').onclick=()=>{if(S.step===1&&!$('date').value&&!ag($('ag').value).end){$('de').hidden=false;$('date').focus();return}step(S.step+1,1)};
+$('nx').onclick=()=>{if(S.step===1&&!$('date').value&&!ag($('ag').value).end){$('de').hidden=false;$('date').focus();return}adv(S.step+1)};
 
 // مكتبة المواد: q نص منقول، وغيره مضمون. for: الجهات (* للكل). gr: الأسباب التي تخدمها
 const U='https://momah.gov.sa/sites/default/files/2025-08/alqwa%60d%20altnfydhyt.pdf',MR='القواعد التنفيذية للائحة الجزاءات عن المخالفات البلدية';
@@ -602,7 +603,7 @@ const HOW=window.HOST?[['آيفون وآيباد',['افتح المنصة في S
 $('how').innerHTML=HOW.map(([h,x])=>'<div class="box"><h3>'+h+'</h3><ol class="tl">'+x.map(y=>'<li>'+y+'</li>').join('')+'</ol></div>').join('');
 const setWho=n=>{uName=n||'';greet();$('mename').textContent=uName||'حسابي'};
 $('mesub').textContent=window.HOST?'':'دخولك بحساب Claude، وقضاياك ما يشوفها غيرك.';
-window.HOST?.mount?.({setWho,$,E,go});greet();
+window.HOST?.mount?.({setWho,$,E,go,step,ticket});greet();
 
 const boot=d=>{let c=d&&d.c;S.id=d?.id||null;if(!c)try{c=JSON.parse(localStorage.getItem('obj-draft'));S.id=c?.id||null}catch(e){}const sp=d?.step||c?.step||1;put({...BLANK,...(c||{})});step(sp);go(d?.view||location.hash.slice(1))};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

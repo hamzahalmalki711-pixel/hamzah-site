@@ -43,16 +43,33 @@
   function sheet() {
     if (document.getElementById('buy')) return;
     const d = document.createElement('dialog'); d.id = 'buy'; let last = ''; try { last = (JSON.parse(localStorage.getItem('hz.my')) || [])[0]?.no || ''; } catch (e) {}
-    d.innerHTML = `<div class="row" style="justify-content:space-between"><h3>فعّل منصتك</h3><button type="button" id="bx">إغلاق</button></div><p>المهلة والمسار مجانًا. وبعد التفعيل: ${hasAi ? 'الذكاء، و' : ''}المذكرة، وملف PDF، وحفظ القضايا ومتابعتها.</p><a class="btn go" href="/s/d07">اطلبها من المتجر</a><form><h3>طلبتها؟ فعّلها برقم الطلب</h3>${fld('bn', 'رقم الطلب', 'dir="ltr" placeholder="H-12345678" autocomplete="off" value="' + last.replace(/[^\w-]/g, '') + '"')}${fld('bp', 'الجوال المستخدم في الطلب', 'inputmode="tel" value="' + me.phone + '"')}<button>فعّل الحساب</button><p class="hot" role="alert"></p></form>`;
+    d.innerHTML = `<div class="row" style="justify-content:space-between"><h3>فعّل منصتك</h3><button type="button" id="bx">إغلاق</button></div><p>التجربة المجانية تعطيك المهلة والمسار لمخالفة وحدة. وبعد التفعيل: ${hasAi ? 'الذكاء، و' : ''}المذكرة، وملف PDF، وحفظ القضايا ومتابعتها.</p><a class="btn go" href="/s/d07">اطلبها من المتجر</a><form><h3>طلبتها؟ فعّلها برقم الطلب</h3>${fld('bn', 'رقم الطلب', 'dir="ltr" placeholder="H-12345678" autocomplete="off" value="' + last.replace(/[^\w-]/g, '') + '"')}${fld('bp', 'الجوال المستخدم في الطلب', 'inputmode="tel" value="' + me.phone + '"')}<button>فعّل الحساب</button><p class="hot" role="alert"></p></form>`;
     document.body.append(d); d.showModal(); const end = () => d.close(); d.onclose = () => d.remove(); d.querySelector('#bx').onclick = end;
-    d.querySelector('form').onsubmit = async e => { e.preventDefault(); try { const j = await api('activate', { m: 'POST', b: { no: d.querySelector('#bn').value, phone: d.querySelector('#bp').value } }); me = j.user; box(); d.innerHTML = '<h3>تفعّلت منصتك</h3><p>مبروك، كل الأدوات صارت مفتوحة.</p><button class="go" type="button">ابدأ</button>'; d.querySelector('button').onclick = end; } catch (x) { d.querySelector('[role=alert]').textContent = x.msg || 'تعذر الاتصال، جرّب مرة ثانية.'; } };
+    d.querySelector('form').onsubmit = async e => { e.preventDefault(); try { const j = await api('activate', { m: 'POST', b: { no: d.querySelector('#bn').value, phone: d.querySelector('#bp').value } }); me = j.user; box(); for (const i of ['ag', 'date', 'num', 'demo']) S.$(i).disabled = S.$(i).hidden = false; d.innerHTML = '<h3>تفعّلت منصتك</h3><p>مبروك، كل الأدوات صارت مفتوحة.</p><button class="go" type="button">ابدأ</button>'; d.querySelector('button').onclick = end; } catch (x) { d.querySelector('[role=alert]').textContent = x.msg || 'تعذر الاتصال، جرّب مرة ثانية.'; } };
   }
   // اللي طلب من نفس الجهاز يتفعّل تلقائيًا بعد اعتماد حوالته
   async function auto() { let l = []; try { l = JSON.parse(localStorage.getItem('hz.my')) || []; } catch (e) {} for (const o of l.slice(0, 4)) { if (me.active) return; if (String(o.key).length < 12) continue; try { me = (await api('activate', { m: 'POST', b: { no: o.no, tok: o.key } })).user; box(); } catch (e) {} } }
-  const enter = u => { me = u; S.setWho(u.name); S.$('mesub').textContent = u.phone; document.getElementById('gate')?.remove(); box(); signedIn(); if (!u.active) auto(); };
+  const enter = u => { me = u; S.setWho(u.name); S.$('mesub').textContent = u.phone; document.getElementById('gate')?.remove(); box(); signedIn(); const f = !u.active; S.$('demo').hidden = f; if (!f) { S.ticket(); return; }
+    S.step(1); S.ticket(); auto().then(() => { if (me.active) { S.$('demo').hidden = false; S.ticket(); } else if (me.trial) lock(); }); };
+  // تجربة وحدة: تبدأ لما يطلب نتيجة مخالفته، وتبقى مفتوحة لين يطلع من صفحتها، وبعدها تنقفل
+  let run = false;
+  async function begin(r) {
+    if (me && me.active) return true; if (!me) return false; if (me.trial && !run) { lock(); return false; } if (run) return true;
+    try { me = (await api('trial', { m: 'POST', b: { r } })).user; run = true; for (const i of ['ag', 'date', 'num']) S.$(i).disabled = true; box(); return true; }
+    catch (e) { if (e.code === 'trial_used') { me.trial = { r: '' }; lock(); } else S.$('ps').textContent = 'تعذر الاتصال. جرّب مرة ثانية.'; return false; }
+  }
+  addEventListener('click', e => { if (me && !me.active && me.trial && e.target.closest('nav button,.segm button,[data-ag],[data-go],[data-v]:not([data-v=me]),#start,#hcam,#clear,#pick')) { e.preventDefault(); e.stopPropagation(); lock(); } }, true);
+  function lock() {
+    document.getElementById('buy')?.close(); if (document.getElementById('gate')) return;
+    const g = document.createElement('div'); g.id = 'gate'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-label', 'انتهت التجربة'); document.body.append(g);
+    let last = ''; try { last = (JSON.parse(localStorage.getItem('hz.my')) || [])[0]?.no || ''; } catch (e) {}
+    g.innerHTML = `<div class="wrap"><div><p class="hey">انتهت تجربتك المجانية</p><h2>كمّل، حقك يستاهل</h2>${me.trial && me.trial.r ? '<p class="lead"><b>نتيجة تجربتك:</b> ' + S.E(me.trial.r) + '</p>' : ''}<p class="lead">فعّل المنصة وتفتح لك المذكرة وملف PDF وحفظ القضايا ومتابعتها، لكل مخالفاتك.</p></div><form novalidate><a class="btn go" href="/s/d07">اشترِ المنصة من المتجر</a><h3>اشتريتها؟ فعّلها برقم الطلب</h3>${fld('ln', 'رقم الطلب', 'dir="ltr" placeholder="H-12345678" autocomplete="off" value="' + last.replace(/[^\w-]/g, '') + '"')}${fld('lp', 'الجوال المستخدم في الطلب', 'inputmode="tel" value="' + me.phone + '"')}<button>فعّل الحساب</button><p class="er" role="alert"></p><button type="button" class="lk" id="lo">تسجيل خروج</button></form></div>`;
+    g.querySelector('#lo').onclick = async () => { await api('logout', { m: 'POST', b: {} }).catch(() => {}); location.href = '/objection'; };
+    g.querySelector('form').onsubmit = async e => { e.preventDefault(); try { await api('activate', { m: 'POST', b: { no: g.querySelector('#ln').value, phone: g.querySelector('#lp').value } }); location.reload(); } catch (x) { g.querySelector('.er').textContent = x.msg || 'تعذر الاتصال، جرّب مرة ثانية.'; } };
+  }
   function gate() {
     let g = document.getElementById('gate'); if (!g) { g = document.createElement('div'); g.id = 'gate'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-label', 'تسجيل الدخول'); document.body.append(g); }
-    g.innerHTML = `<div class="wrap"><div><p class="hey">حياك الله في منصة اعتراض المخالفات</p><h2>ما ضاع حق وراه مطالب</h2><p class="lead">مخالفتك لها مهلة ومسار ومواد. ادخل، واحنا نرتبها معك لين تطلع نتيجتها.</p><p class="lead">التسجيل مجاني، وتعرف مهلتك ومسارك على طول.</p></div><form novalidate>${mode === 'reset' ? '<h3>استرجاع الحساب</h3>' : `<div class="segm"><button type="button" data-m="login" aria-pressed="${mode === 'login'}">دخول</button><button type="button" data-m="register" aria-pressed="${mode === 'register'}">حساب جديد</button></div>`}${FORMS[mode]()}<p class="er" role="alert"></p>${mode === 'reset' ? '<button type="button" class="lk" data-m="login">رجوع للدخول</button>' : ''}</form></div>`;
+    g.innerHTML = `<div class="wrap"><div><p class="hey">حياك الله في منصة اعتراض المخالفات</p><h2>ما ضاع حق وراه مطالب</h2><p class="lead">مخالفتك لها مهلة ومسار ومواد. ادخل، واحنا نرتبها معك لين تطلع نتيجتها.</p><p class="lead">لك تجربة مجانية وحدة: مخالفة تعرف مهلتها ومسارها.</p></div><form novalidate>${mode === 'reset' ? '<h3>استرجاع الحساب</h3>' : `<div class="segm"><button type="button" data-m="login" aria-pressed="${mode === 'login'}">دخول</button><button type="button" data-m="register" aria-pressed="${mode === 'register'}">حساب جديد</button></div>`}${FORMS[mode]()}<p class="er" role="alert"></p>${mode === 'reset' ? '<button type="button" class="lk" data-m="login">رجوع للدخول</button>' : ''}</form></div>`;
     g.onclick = e => { const m = e.target.closest('[data-m]'); if (m) { mode = m.dataset.m; gate(); } };
     g.querySelector('form').onsubmit = async e => {
       e.preventDefault(); const v = i => (document.getElementById(i) || {}).value || '', er = g.querySelector('.er'), b = g.querySelector('form .go'); er.textContent = ''; b.disabled = true;
@@ -67,7 +84,7 @@
     document.getElementById('gok').onclick = () => enter(j.user);
   }
   function box() {
-    S.$('mebox').innerHTML = '<div class="box"><p><b>' + (me.active ? 'منصتك مفعّلة' : 'حسابك المجاني: المهلة والمسار') + '</b></p><div class="row">' + (me.active ? '' : '<button type="button" class="go" id="up">فعّل المنصة</button>') + '<button type="button" id="out">تسجيل خروج</button><button type="button" id="del">حذف حسابي</button></div><form id="df" hidden style="display:grid;gap:12px"><label><span>الحذف نهائي ويشمل كل قضاياك. اكتب كلمة المرور للتأكيد</span><input type="password" id="dp" autocomplete="current-password"></label><button>احذف الحساب نهائيًا</button><p class="hot" id="de2" role="alert"></p></form></div>';
+    S.$('mebox').innerHTML = '<div class="box"><p><b>' + (me.active ? 'منصتك مفعّلة' : (me.trial ? 'استخدمت تجربتك المجانية' : 'باقي لك تجربة مجانية وحدة')) + '</b></p><div class="row">' + (me.active ? '' : '<button type="button" class="go" id="up">فعّل المنصة</button>') + '<button type="button" id="out">تسجيل خروج</button><button type="button" id="del">حذف حسابي</button></div><form id="df" hidden style="display:grid;gap:12px"><label><span>الحذف نهائي ويشمل كل قضاياك. تبقى بصمة مشفرة من رقمك حتى ما تتكرر التجربة المجانية. اكتب كلمة المرور للتأكيد</span><input type="password" id="dp" autocomplete="current-password"></label><button>احذف الحساب نهائيًا</button><p class="hot" id="de2" role="alert"></p></form></div>';
     const clear = () => { try { localStorage.removeItem('obj-draft'); localStorage.removeItem('obj-chat'); } catch (e) {} location.href = '/objection'; };
     if (S.$('up')) S.$('up').onclick = sheet;
     S.$('out').onclick = async () => { await api('logout', { m: 'POST', b: {} }).catch(() => {}); clear(); };
@@ -78,7 +95,7 @@
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt_ = e; if (S) ready(); });
   addEventListener('appinstalled', () => { if (S) { S.$('inst').hidden = true; S.$('ins').textContent = 'تثبتت المنصة على جهازك.'; } });
   const ready = () => { S.$('inst').hidden = false; S.$('ins').textContent = 'جهازك جاهز للتثبيت.'; S.$('inst').onclick = async () => { prompt_.prompt(); await prompt_.userChoice; S.$('inst').hidden = true; }; };
-  window.HOST = { locked() { if (me && me.active) return false; sheet(); return true; }, mount(s) {
+  window.HOST = { begin, hide: () => !(me && (me.active || run)), locked() { if (me && me.active) return false; sheet(); return true; }, mount(s) {
     S = s; document.head.insertAdjacentHTML('beforeend', '<style>' + css + '</style>');
     if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) S.$('ins').textContent = 'المنصة مثبتة على هذا الجهاز.'; else if (prompt_) ready();
     api('me').then(j => enter(j.user)).catch(gate);
