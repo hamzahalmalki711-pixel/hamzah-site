@@ -155,6 +155,53 @@ async function loginGuard(request) {
   return n > 8;
 }
 
+
+/* ---------- AI advisor (Claude). Needs ANTHROPIC_API_KEY; without it the panel falls back to the built-in tips ---------- */
+async function advisorRoute(request) {
+  if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+  if (!(await adminOk(request))) return json({ error: 'unauthorized' }, 401);
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) return json({ error: 'ai not configured' }, 503);
+  let b = {}; try { b = await request.json(); } catch {}
+  const system = String(b.system || '').slice(0, 60000);
+  const msgs = (Array.isArray(b.messages) ? b.messages : []).slice(-16)
+    .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+    .map(m => ({ role: m.role, content: m.content.slice(0, 8000) }));
+  if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return json({ error: 'bad request' }, 400);
+  while (msgs.length && msgs[0].role !== 'user') msgs.shift();
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 55000);
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: ctl.signal,
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5', max_tokens: 1500, system, messages: msgs }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return json({ error: 'الذكاء الاصطناعي رد بخطأ (' + r.status + ')' + (j.error && j.error.message ? ': ' + String(j.error.message).slice(0, 160) : '') }, 502);
+    const text = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
+    return json({ text });
+  } catch (e) { return json({ error: 'تأخر الرد، جرّب مرة ثانية' }, 504); }
+  finally { clearTimeout(t); }
+}
+
+/* ---------- daily morning push: follow-ups due today (Vercel Cron, 08:00 Riyadh) ---------- */
+async function cronRoute(request) {
+  const sec = process.env.CRON_SECRET;
+  if (sec) { if (request.headers.get('authorization') !== 'Bearer ' + sec) return json({ error: 'unauthorized' }, 401); }
+  else if (!/vercel-cron/i.test(request.headers.get('user-agent') || '')) return json({ error: 'unauthorized' }, 401);
+  if (!(await redis('SET', P + 'cron:fu', '1', 'NX', 'EX', '3600'))) return json({ ok: true, skipped: true });
+  const day = new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10);
+  let fin = null; try { fin = JSON.parse((await redis('GET', P + 'fin')) || 'null'); } catch {}
+  const crm = (fin && fin.crm) || {}, A = crm.fuA || {};
+  const due = (crm.fu || []).filter(x => !x.done && (x.snooze || x.due) && (x.snooze || x.due) <= day);
+  const late = due.filter(x => (x.snooze || x.due) < day).length;
+  let waiting = 0; try { waiting = ((await redis('HVALS', P + 'orders')) || []).map(v => { try { return JSON.parse(v); } catch { return {}; } }).filter(o => o.status === 'pay' && !(A['ord:' + o.no] || {}).done).length; } catch {}
+  const n = due.length;
+  if (!n && !waiting) return json({ ok: true, sent: false });
+  const names = due.slice(0, 3).map(x => x.name || x.phone).join('، ');
+  await notifyAdmins({ title: n ? 'متابعات اليوم: ' + n : 'عملاء بانتظار التحويل', url: '/admin#fu', tag: 'fu-day',
+    body: (n ? (late ? late + ' متأخرة · ' : '') + names + (n > 3 ? ' وغيرهم' : '') : '') + (waiting ? (n ? '\n' : '') + waiting + ' طلب بانتظار التحويل' : '') + '\nالرسائل جاهزة، افتح واضغط إرسال.' });
+  return json({ ok: true, sent: true, due: n, waiting });
+}
+
 async function handle(request) {
   if (!R_URL || !R_TOK) return json({ error: 'storage not connected' }, 503);
   const url = new URL(request.url);
@@ -163,6 +210,8 @@ async function handle(request) {
   if (name === 'wa') return json({ configured: false, connected: false, chats: [], messages: [], now: Date.now() });
   if (name === 'session') return sessionRoute(request);
   if (name === 'push') return pushRoute(request);
+  if (name === 'advisor') return advisorRoute(request);
+  if (name === 'cron') return cronRoute(request);
   const mod = ROUTES[name];
   if (!mod || parts.length > 1) return json({ error: 'غير متاح' }, 404);
   const m = request.method.charAt(0) + request.method.slice(1).toLowerCase();
