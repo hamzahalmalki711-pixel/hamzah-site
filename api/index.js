@@ -2,6 +2,9 @@
 // on Vercel: Upstash Redis stands in for KV + the orders table, Vercel Blob holds files.
 // Env: KV_REST_API_URL + KV_REST_API_TOKEN (or UPSTASH_REDIS_REST_URL/_TOKEN), BLOB_READ_WRITE_TOKEN, ADMIN_PASSWORD.
 import { put as blobPut } from '@vercel/blob';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import webpush from 'web-push';
 import * as site from '../cf/api/site.js';
 import * as login from '../cf/api/login.js';
 import * as orders from '../cf/api/orders.js';
@@ -24,8 +27,15 @@ async function redis(...cmd) {
   return j.result;
 }
 const P = 'hz:';
+// Until the admin saves the site once, the server uses the catalogue shipped in assets/data.js (prices included).
+let DEF = null;
+function defaults() {
+  if (DEF) return DEF;
+  try { const w = {}; vm.runInNewContext(readFileSync(new URL('../assets/data.js', import.meta.url), 'utf8'), { window: w }); DEF = JSON.stringify(w.HZ_DEFAULT || null); } catch (e) { DEF = 'null'; }
+  return DEF;
+}
 const HZ = {
-  get: k => redis('GET', P + k),
+  get: async k => { const v = await redis('GET', P + k); return v == null && k === 'site' ? (defaults() === 'null' ? null : defaults()) : v; },
   put: (k, v, o) => {
     if (v instanceof ArrayBuffer || ArrayBuffer.isView(v))     // small files (receipts, products) when Blob is not connected
       return redis('SET', P + k, JSON.stringify({ b64: Buffer.from(v instanceof ArrayBuffer ? v : v.buffer).toString('base64'), meta: (o && o.metadata) || {} }));
@@ -59,6 +69,84 @@ const FILES = {
   },
 };
 
+/* ---------- admin sessions: the app stays signed in without keeping the password on the device ---------- */
+const SESS_TTL = 60 * 60 * 24 * 30;   // 30 days
+const newId = () => [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join('');
+const safeEq = (a, b) => { a = String(a || ''); b = String(b || ''); let r = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) r |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0); return r === 0; };
+async function adminOk(request) {
+  const k = request.headers.get('x-admin-key') || '';
+  if (!k || !process.env.ADMIN_PASSWORD) return false;
+  if (safeEq(k, process.env.ADMIN_PASSWORD)) return true;
+  if (/^[a-f0-9]{48}$/.test(k)) return !!(await redis('GET', P + 'sess:' + k));
+  return false;
+}
+// a valid session token is swapped for the password before the shared handlers check it
+async function withAdmin(request) {
+  const k = request.headers.get('x-admin-key') || '';
+  if (!/^[a-f0-9]{48}$/.test(k) || !(await redis('GET', P + 'sess:' + k))) return request;
+  const h = new Headers(request.headers); h.set('x-admin-key', process.env.ADMIN_PASSWORD);
+  return new Request(request, { headers: h });
+}
+
+/* ---------- push notifications (keys made once and kept in storage) ---------- */
+async function vapid() {
+  let v = await redis('GET', P + 'vapid');
+  if (!v) { v = JSON.stringify(webpush.generateVAPIDKeys()); await redis('SET', P + 'vapid', v); }
+  return JSON.parse(v);
+}
+async function notifyAdmins(payload) {
+  try {
+    const subs = await redis('HGETALL', P + 'push');
+    if (!subs || !subs.length) return;
+    const keys = await vapid();
+    webpush.setVapidDetails('mailto:admin@hamzah-site.vercel.app', keys.publicKey, keys.privateKey);
+    const body = JSON.stringify(payload);
+    const jobs = [];
+    for (let i = 0; i < subs.length; i += 2) {
+      const id = subs[i], sub = JSON.parse(subs[i + 1]);
+      jobs.push(webpush.sendNotification(sub, body, { TTL: 86400, urgency: 'high' }).catch(e => {
+        if (e && (e.statusCode === 404 || e.statusCode === 410)) return redis('HDEL', P + 'push', id);   // phone unsubscribed
+      }));
+    }
+    await Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 6000))]);
+  } catch (e) { console.error('push', e); }
+}
+const money = n => (Math.round((+n || 0) * 100) / 100).toLocaleString('en-US') + ' ر.س';
+
+async function sessionRoute(request) {
+  if (request.method === 'POST') {          // sign in -> token
+    if (await loginGuard(request)) return json({ error: 'محاولات كثيرة، جرّب بعد ١٥ دقيقة' }, 429);
+    let key = ''; try { key = (await request.json()).key; } catch {}
+    if (!process.env.ADMIN_PASSWORD) return json({ error: 'ADMIN_PASSWORD is not set' }, 500);
+    if (!safeEq(key, process.env.ADMIN_PASSWORD)) { await new Promise(r => setTimeout(r, 600)); return json({ error: 'wrong password' }, 401); }
+    const t = newId(); await redis('SET', P + 'sess:' + t, '1', 'EX', String(SESS_TTL));
+    const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'x'; await redis('DEL', P + 'rl:' + ip);
+    return json({ token: t, days: 30 });
+  }
+  if (request.method === 'DELETE') {        // sign out on this device
+    const k = request.headers.get('x-admin-key') || '';
+    if (/^[a-f0-9]{48}$/.test(k)) await redis('DEL', P + 'sess:' + k);
+    return json({ ok: true });
+  }
+  if (request.method === 'GET') return (await adminOk(request)) ? json({ ok: true }) : json({ error: 'unauthorized' }, 401);
+  return json({ error: 'method not allowed' }, 405);
+}
+async function pushRoute(request) {
+  if (!(await adminOk(request))) return json({ error: 'unauthorized' }, 401);
+  if (request.method === 'GET') return json({ publicKey: (await vapid()).publicKey });
+  let b = {}; try { b = await request.json(); } catch {}
+  if (request.method === 'POST') {
+    const sub = b.sub;
+    if (!sub || typeof sub.endpoint !== 'string' || !/^https:\/\//.test(sub.endpoint) || !sub.keys) return json({ error: 'bad subscription' }, 400);
+    const id = sub.endpoint.slice(-60);
+    await redis('HSET', P + 'push', id, JSON.stringify({ endpoint: sub.endpoint, keys: { p256dh: String(sub.keys.p256dh || ''), auth: String(sub.keys.auth || '') } }));
+    if (b.test) await notifyAdmins({ title: 'تم تفعيل الإشعارات ✅', body: 'بتوصلك هنا الطلبات الجديدة والإيصالات.', url: '/admin#orders', tag: 'test' });
+    return json({ ok: true });
+  }
+  if (request.method === 'DELETE') { if (b.endpoint) await redis('HDEL', P + 'push', String(b.endpoint).slice(-60)); return json({ ok: true }); }
+  return json({ error: 'method not allowed' }, 405);
+}
+
 // Simple brute-force guard for the admin password: 8 wrong tries per IP in 15 minutes.
 async function loginGuard(request) {
   const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'x';
@@ -73,15 +161,26 @@ async function handle(request) {
   const parts = url.pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean);
   const name = parts[0] || '';
   if (name === 'wa') return json({ configured: false });
+  if (name === 'session') return sessionRoute(request);
+  if (name === 'push') return pushRoute(request);
   const mod = ROUTES[name];
   if (!mod || parts.length > 1) return json({ error: 'غير متاح' }, 404);
   const m = request.method.charAt(0) + request.method.slice(1).toLowerCase();
   const fn = mod['onRequest' + m];
   if (!fn) return json({ error: 'method not allowed' }, 405);
   if (name === 'login' && await loginGuard(request)) return json({ error: 'محاولات كثيرة، جرّب بعد ١٥ دقيقة' }, 429);
+  request = await withAdmin(request);
   const env = { HZ, ORD, FILES: process.env.BLOB_READ_WRITE_TOKEN ? FILES : undefined, ADMIN_PASSWORD: process.env.ADMIN_PASSWORD };
   try {
     const res = await fn({ request, env, waitUntil: p => { Promise.resolve(p).catch(() => {}); } });
+    if (name === 'orders' && request.method === 'POST' && res.status === 201) {
+      const o = (await res.clone().json()).order || {};
+      await notifyAdmins({ title: 'طلب جديد ' + (o.no || ''), body: (o.items || []).map(l => l.name).join('، ').slice(0, 90) + (o.due ? ' · ' + money(o.due) : ''), url: '/admin#orders', tag: 'o-' + o.no });
+    }
+    if (name === 'receipt' && res.status === 200) {
+      const no = new URL(request.url).searchParams.get('no') || '';
+      await notifyAdmins({ title: 'إيصال تحويل جديد ' + no.toUpperCase(), body: 'افتحه وراجع الحوالة واعتمد الطلب.', url: '/admin#orders', tag: 'r-' + no });
+    }
     if (name === 'login' && res.status === 200) { const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'x'; await redis('DEL', P + 'rl:' + ip); }
     return res;
   } catch (e) {
