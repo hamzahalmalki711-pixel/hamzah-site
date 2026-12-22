@@ -95,6 +95,10 @@
   ],
   "rewrites": [
     {
+      "source": "/s/:id",
+      "destination": "/"
+    },
+    {
       "source": "/api/:path*",
       "destination": "/api"
     }

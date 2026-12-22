@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>(function(){var m=location.pathname.match(/^\/s\/([\w-]{1,40})\/?$/);if(m){var q=location.search?location.search.slice(1)+"&":"";history.replaceState(null,"","/?"+q+"p="+m[1]+location.hash)}})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حمزة للخدمات الإلكترونية</title>
 <meta name="claude:search" content="موقع شخصي ومتجر عربي لمكتب خدمات حكومية سعودي يديره حمزة، بهوية الملف الأخضر العلاقي. يبحث الزائر في دليل الخدمات للمنشآت والأفراد، يضيف للسلة، يرسل طلبه عبر واتساب ويتتبعه، ويشتري منتجات رقمية. أخضر غامق وورق عاجي ولمسات ذهبية، وله لوحة إدارة منفصلة.">
@@ -627,8 +628,8 @@ body.noai .fab .ai,body.noai .tease{display:none!important}
 <div class="chat" id="chat" role="dialog" aria-label="المساعد"><div class="chh" id="chh"></div><div class="msgs" id="msgs"></div><form class="chf" id="chatForm"><input id="chatIn" placeholder="اكتب سؤالك…" autocomplete="off" aria-label="رسالتك"><button class="btn sm" type="submit">إرسال</button></form></div>
 
 <script>window.HZ_STATIC=true</script>
-<script src="assets/data.js?v=6"></script>
-<script src="assets/core.js?v=6"></script>
+<script src="assets/data.js?v=7"></script>
+<script src="assets/core.js?v=7"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -894,10 +895,15 @@ function bindPay(root,ord,phone,done){
   catch(e){er.hidden=false;er.textContent=e.message==='not-found'?'ما لقينا الطلب':e.message;btn.disabled=false;btn.textContent='أرسل الإيصال للتحقق'}};
 }
 const okHTML=(t,p)=>'<div class="okbox"><span class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>'+t+'</h3><p class="muted" style="margin:0">'+p+'</p></div>';
+/* unfinished orders: once a valid phone is typed, the shop gets a note to follow up if the order is never sent */
+function leadWatch(t){let tm=null;const send=()=>{const ph=$('#coP').value.trim(),d=ph.replace(/\D/g,'');if(!/^(9665|05|5)\d{8}$/.test(d))return;const k='hz.lead.'+d.slice(-9)+'.'+t.L.map(l=>l.id+l.qty).join('');if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
+  fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:$('#coN').value.trim().slice(0,60),phone:ph,items:t.L.map(l=>({id:l.id,qty:l.qty})),src:HZ.source?HZ.source():''})}).catch(()=>{})};
+ const go=()=>{clearTimeout(tm);tm=setTimeout(send,1200)};$('#coP').addEventListener('input',go);$('#coP').addEventListener('blur',send);$('#coN').addEventListener('blur',send)}
 function checkout(){
  const t=totals();if(!t.L.length)return;closeAll();const m=$('#modal');
- m.innerHTML='<div class="mh"><button class="x" data-close aria-label="إغلاق">✕</button><h3>إرسال الطلب</h3><p>نسجل طلبك برقم تتابعه منه، ويوصلنا على واتساب.</p></div><form class="mb" id="coF"><label class="fl">الاسم<input id="coN" required autocomplete="name"></label><label class="fl">رقم الجوال<input id="coP" required inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" pattern="(\\+?966|0)?5[0-9]{8}"></label><label class="fl">اسم المنشأة (اختياري)<input id="coC"></label><label class="fl">وش تحتاج بالضبط؟ (اختياري)<textarea id="coM" rows="2"></textarea></label><label class="optin"><input type="checkbox" id="coO">أبي يوصلني جديد العروض والتنبيهات على واتساب</label><p class="err" id="coE" hidden></p><button class="btn gold" id="coB">تأكيد وإرسال</button></form>';
+ m.innerHTML='<div class="mh"><button class="x" data-close aria-label="إغلاق">✕</button><h3>إرسال الطلب</h3><p>نسجل طلبك برقم تتابعه منه، ويوصلنا على واتساب.</p></div><form class="mb" id="coF"><label class="fl">الاسم<input id="coN" required autocomplete="name"></label><label class="fl">رقم الجوال<input id="coP" required inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" pattern="(\\+?966|0)?5[0-9]{8}"><small class="muted" style="font-size:12px;font-weight:400">نستخدم رقمك للتواصل بخصوص طلبك فقط.</small></label><label class="fl">اسم المنشأة (اختياري)<input id="coC"></label><label class="fl">وش تحتاج بالضبط؟ (اختياري)<textarea id="coM" rows="2"></textarea></label><label class="optin"><input type="checkbox" id="coO">أبي يوصلني جديد العروض والتنبيهات على واتساب</label><p class="err" id="coE" hidden></p><button class="btn gold" id="coB">تأكيد وإرسال</button></form>';
  $('#ov').classList.add('on');m.classList.add('on');
+ leadWatch(t);
  $('#coF').onsubmit=async e=>{
   e.preventDefault();const b=$('#coB');b.disabled=true;b.textContent='جاري التسجيل…';
   const o={name:$('#coN').value.trim(),phone:$('#coP').value.trim(),company:$('#coC').value.trim(),msg:$('#coM').value.trim(),items:t.L,total:t.tot,optin:$('#coO').checked};
@@ -1062,6 +1068,10 @@ $('#aiBtn').onclick=aiOpen;
  if(D.settings.aiOn===false)document.body.classList.add('noai');
  setTimeout(()=>{const t=$('#aiTease');if(t&&!sessionStorage.getItem('hz.tease')&&!$('#chat').classList.contains('on')){t.hidden=false;sessionStorage.setItem('hz.tease','1');setTimeout(()=>t.hidden=true,9000)}},6000);
  {const _h=decodeURIComponent(location.hash.slice(1)),_e=_h&&document.getElementById(_h);if(_e)_e.scrollIntoView()}
+ {const q=new URLSearchParams(location.search),pm=location.pathname.match(/^\/s\/([\w-]{1,40})\/?$/),pid=(pm&&pm[1])||q.get('p'),cq=q.get('cart');
+  if(cq){let n=0;cq.split(',').slice(0,20).forEach(x=>{const[i,c]=x.split(':');if(byId(i)){cart[i]=Math.max(1,Math.min(50,parseInt(c)||1));n++}});if(n){saveCart();renderCart();setTimeout(()=>$('#cartBtn').click(),400)}}
+  else if(pid&&byId(pid)){setTimeout(()=>openItem(pid),350)}
+  }
  if(window.claude&&typeof claude.use==='function')claude.use('sample').then(s=>{if(s){S=s}}).catch(()=>{});
 })();
 }

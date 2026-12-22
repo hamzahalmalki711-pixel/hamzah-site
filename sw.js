@@ -1,7 +1,7 @@
 // Service worker for the admin app: notifications + a cached shell so the app opens fast.
 // It never caches /api (orders and customer data always come fresh from the server).
-const SHELL = 'hz-admin-v1';
-const FILES = ['/admin', '/assets/data.js?v=6', '/assets/core.js?v=6', '/assets/app/icon-192.png'];
+const SHELL = 'hz-admin-v2';
+const FILES = ['/admin', '/assets/data.js?v=7', '/assets/core.js?v=7', '/assets/app/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== SHELL).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
