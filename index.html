@@ -570,6 +570,48 @@ body.noai .fab .ai,body.noai .tease{display:none!important}
 .rq img{width:100%;border-radius:10px;margin-top:8px;border:1px solid var(--line)}
 @media (max-width:860px){.rtrust{grid-template-columns:1fr}}
 .mimg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center 30%}
+
+/* ===== polish v3 (ui-ux-pro-max) ===== */
+:root{--mute:color-mix(in srgb,var(--ink) 74%,var(--paper))}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 13.5px var(--fb);color:var(--p2);background:color-mix(in srgb,var(--a) 18%,var(--paper));padding:6px 12px;border-radius:999px;margin-bottom:12px}
+.eyebrow .ico{width:16px;height:16px}
+.dig .eyebrow{background:color-mix(in srgb,var(--a) 16%,transparent);color:var(--a)}
+.xbig .lede{color:color-mix(in srgb,var(--ink) 80%,var(--paper))}
+/* hero visual */
+.hvis{position:relative;width:100%;max-width:430px;justify-self:center;padding:34px 10px 40px}
+.hv-card{background:var(--paper);color:var(--ink);border-radius:22px;padding:22px;box-shadow:0 40px 80px -30px #000c,0 0 0 1px #ffffff14;transform:rotate(-1.5deg);animation:hvIn .9s cubic-bezier(.2,.8,.2,1) both}
+.hv-top{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px dashed var(--line)}
+.hv-logo{width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 1px var(--line)}.hv-logo img{width:70%}
+.hv-top small{display:block;color:var(--mute);font-size:12.5px}.hv-top b{font:700 17px var(--fd)}
+.hv-no{margin-inline-start:auto;font:600 12.5px var(--fb);background:color-mix(in srgb,var(--p) 9%,var(--paper));color:var(--p);padding:5px 9px;border-radius:8px;direction:ltr}
+.hv-steps{list-style:none;margin:16px 0;padding:0;display:grid;gap:12px}
+.hv-steps li{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--mute)}
+.hv-steps i{width:22px;height:22px;border-radius:50%;flex:0 0 22px;box-shadow:inset 0 0 0 2px var(--line);position:relative}
+.hv-steps li.done{color:var(--ink)}.hv-steps li.done i{background:var(--p);box-shadow:none}
+.hv-steps li.done i:after{content:"";position:absolute;inset:6px 7px 7px 6px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px);width:5px;height:9px;inset:auto;left:7px;top:4px}
+.hv-steps li.now{color:var(--ink);font-weight:700}.hv-steps li.now i{background:var(--a);box-shadow:0 0 0 5px color-mix(in srgb,var(--a) 30%,transparent);animation:pulse 1.8s ease-in-out infinite}
+.hv-bar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--p) 10%,var(--paper));overflow:hidden}.hv-bar span{display:block;height:100%;width:65%;background:linear-gradient(90deg,var(--a),var(--p));border-radius:inherit;animation:grow 1.6s .4s cubic-bezier(.2,.8,.2,1) both}
+.hv-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13.5px;color:var(--mute)}.hv-foot span{display:inline-flex;gap:6px;align-items:center}.hv-foot .ico{width:17px;height:17px;color:#16a34a}.hv-foot b{color:var(--p);font:700 15px var(--fd)}
+.hv-chip{position:absolute;border-radius:16px;box-shadow:0 18px 36px -16px #000b;animation:hvIn .9s .25s cubic-bezier(.2,.8,.2,1) both}
+.hv-y{top:-4px;inset-inline-end:-10px;background:var(--a);color:var(--ink);padding:10px 16px;text-align:center;line-height:1.1;transform:rotate(3deg)}.hv-y b{display:block;font:700 30px var(--fd)}.hv-y span{font-size:12.5px;font-weight:700}
+.hv-s{bottom:4px;inset-inline-end:-6px;background:#fff;color:var(--ink);padding:11px 14px;display:flex;align-items:center;gap:8px;font:700 13.5px var(--fb)}.hv-s .ico{width:19px;height:19px;color:#16a34a}
+@keyframes hvIn{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+@keyframes grow{from{width:0}}
+@keyframes pulse{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--a) 0%,transparent)}}
+@media(max-width:860px){.hvis{max-width:330px;order:1;padding:22px 8px 26px}.hv-card{padding:18px}.hv-steps{gap:9px}.hv-steps li{font-size:14px}}
+/* faq two col */
+.fqw{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:start}
+.fqh{position:sticky;top:96px}
+.fqcta{margin-top:22px;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:var(--r);background:var(--p);color:#fff;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.fqcta:hover{transform:translateY(-2px);box-shadow:0 16px 30px -18px #000a}
+.fqcta .ri{width:44px;height:44px;border-radius:12px;background:#25d366;display:grid;place-items:center}.fqcta .ri .ico{width:24px;height:24px;color:#fff}
+.fqcta b{display:block;font:700 16.5px var(--fd)}.fqcta small{color:color-mix(in srgb,#fff 75%,var(--p));direction:ltr;display:inline-block}
+.fqcta>.ico{margin-inline-start:auto;width:20px;height:20px}
+.fqw .faq{margin-top:0}
+@media(max-width:860px){.fqw{grid-template-columns:minmax(0,1fr)}.fqh{position:static}}
+@media (prefers-reduced-motion:reduce){.hv-card,.hv-chip,.hv-bar span,.hv-steps li.now i{animation:none}.fqcta{transition:none}}
+@media(max-width:600px){.fab .ai{width:52px;min-height:52px;padding:0;justify-content:center;font-size:0;gap:0}.fab .ai .ico{width:24px;height:24px}.tease{display:none!important}}
+@media(max-width:600px){.agrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ac{padding:16px;gap:6px}.ac .ai2{width:42px;height:42px}.ac b{font-size:16.5px}.ac p{display:none}.ac .h{font-size:13px;overflow-wrap:anywhere}.ac .go{font-size:14px}}
 </style>
 <div class="ov" id="ov"></div>
 <aside class="drawer" id="cart" aria-label="السلة"><div class="dh"><h3>طلبك</h3><button class="x" data-close aria-label="إغلاق">✕</button></div><div class="db" id="cartBody"></div><div class="df" id="cartFoot"></div></aside>
@@ -580,8 +622,8 @@ body.noai .fab .ai,body.noai .tease{display:none!important}
 <div class="chat" id="chat" role="dialog" aria-label="المساعد"><div class="chh" id="chh"></div><div class="msgs" id="msgs"></div><form class="chf" id="chatForm"><input id="chatIn" placeholder="اكتب سؤالك…" autocomplete="off" aria-label="رسالتك"><button class="btn sm" type="submit">إرسال</button></form></div>
 
 <script>window.HZ_STATIC=true</script>
-<script src="assets/data.js?v=3"></script>
-<script src="assets/core.js?v=3"></script>
+<script src="assets/data.js?v=6"></script>
+<script src="assets/core.js?v=6"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -640,13 +682,14 @@ function summary(x,note){
 
 /* ---------- sections ---------- */
 const PAGE={intro:'home',stats:'home',expertise:'home',accounts:'home',reviews:'home',how:'home',faq:'home',storecta:'home',about:'home',learn:'home',hero:'store',quick:'store',services:'store',digital:'store',plans:'store'};
-const port=()=>{const ph=HZ.safeImg(D.brand.photo),lg=HZ.safeImg(D.brand.logo)||HZ.LOGO;return '<div class="port'+(ph?'':' lgp')+'">'+(ph?'<img src="'+E(ph)+'" alt="'+E(D.brand.owner)+'">':'<span class="logo-big"><img src="'+E(lg)+'" alt="'+E(D.brand.name)+'"></span>')+(D.content.years?'<div class="yrs"><b data-count="'+E(D.content.years)+'">+'+E(D.content.years)+'</b><span>سنوات خبرة</span></div>':'')+'<div class="cap"><b>'+E(D.brand.owner)+'</b>معقّب ومستشار معاملات</div></div>'};
+const heroVis=()=>{const lg=HZ.safeImg(D.brand.logo)||HZ.LOGO;const st=[['استلمنا طلبك','done'],['راجعنا المستندات','done'],['جاري التنفيذ في قوى','now'],['اكتملت المعاملة','']];return '<div class="hvis" aria-hidden="true"><div class="hv-card"><div class="hv-top"><span class="hv-logo"><img src="'+E(lg)+'" alt=""></span><div><small>مثال: تتبع طلبك</small><b>نقل خدمات عامل</b></div><span class="hv-no">H-24816</span></div><ol class="hv-steps">'+st.map(x=>'<li class="'+x[1]+'"><i></i><span>'+x[0]+'</span></li>').join('')+'</ol><div class="hv-bar"><span></span></div><div class="hv-foot"><span>'+ic('wa')+'تحديثات على واتساب</span><b>٦٥٪</b></div></div>'+(D.content.years?'<div class="hv-chip hv-y"><b>+'+E(D.content.years)+'</b><span>سنوات خبرة</span></div>':'')+'<div class="hv-chip hv-s">'+ic('shield')+'<span>ما نطلب كلمات مرورك</span></div></div>'};
+const port=()=>{const ph=HZ.safeImg(D.brand.photo),lg=HZ.safeImg(D.brand.logo)||HZ.LOGO;if(!ph)return heroVis();return '<div class="port'+(ph?'':' lgp')+'">'+(ph?'<img src="'+E(ph)+'" alt="'+E(D.brand.owner)+'">':'<span class="logo-big"><img src="'+E(lg)+'" alt="'+E(D.brand.name)+'"></span>')+(D.content.years?'<div class="yrs"><b data-count="'+E(D.content.years)+'">+'+E(D.content.years)+'</b><span>سنوات خبرة</span></div>':'')+'<div class="cap"><b>'+E(D.brand.owner)+'</b>معقّب ومستشار معاملات</div></div>'};
 const SBC=()=>{const t=D.settings.trust||{};if(!t.sbc)return'';const inner=ic('shield')+'<span><b>موثّق من المركز السعودي للأعمال</b>'+(t.sbcNo?'<small>رقم التوثيق '+E(t.sbcNo)+'</small>':'')+'</span>';const u=HZ.safeUrl(t.sbcUrl);return u?'<a class="sbc" href="'+E(u)+'">'+inner+'</a>':'<span class="sbc">'+inner+'</span>'};
 const accs=()=>(D.content.accounts||[]).filter(a=>HZ.safeUrl(a.u));
 const SEC={
 intro:()=>'<section class="intro" id="home"><div class="wrap"><div><h1 class="rv">'+E(D.content.heroTitle)+'</h1><p class="sub rv">'+E(D.content.heroSub)+'</p><div class="ctas rv"><a class="btn gold" href="#store">ادخل المتجر</a><a class="btn line" href="'+wa('السلام عليكم يا حمزة')+'">كلمني على واتساب</a></div><div class="chipsoc rv">'+accs().map(a=>'<a href="'+E(a.u)+'">'+ic(a.k==='tiktok'?'tiktok':a.k==='x'?'x':a.k==='haraj'?'haraj':a.k==='yt'?'yt':'wach')+E(a.t)+'</a>').join('')+'</div>'+SBC()+'</div>'+port()+'</div></section>',
-expertise:()=>(D.content.expertise||[]).length?'<section class="sec xp" id="expertise"><div class="wrap"><div class="xbig rv"><div class="num"><small>+</small><span data-count="'+E(D.content.years||'7')+'">'+E(D.content.years||'7')+'</span></div><h2>سنوات خبرة في التعقيب وتخليص المعاملات</h2><p class="lede">'+E(D.content.aboutText)+'</p></div><div class="xlist">'+D.content.expertise.map((x,i)=>'<div class="xi rv"><span>'+HZ.nf.format(i+1)+'</span><div><h3>'+E(x.t)+'</h3><p>'+E(x.d)+'</p></div></div>').join('')+'</div></div></section>':'',
-accounts:()=>{const L=accs();return '<section class="sec acc" id="accounts"><div class="wrap"><h2 class="rv">حساباتي وقنواتي</h2><p class="lede rv">تابعني وخلك أول من يعرف أي تحديث يخص منشأتك.</p><div class="agrid"><a class="ac k-wa rv" href="'+wa('السلام عليكم يا حمزة')+'"><span class="ai2">'+ic('wa')+'</span><b>واتساب مباشر</b><span class="h">'+E(D.contact.phone)+'</span><p>كلمني مباشرة واستفسر عن أي معاملة</p><span class="go">ابدأ المحادثة '+ic('next')+'</span></a>'+L.map(a=>'<a class="ac k-'+E(a.k)+' rv" href="'+E(a.u)+'"><span class="ai2">'+ic(a.k==='tiktok'?'tiktok':a.k==='x'?'x':a.k==='haraj'?'haraj':a.k==='yt'?'yt':'wach')+'</span><b>'+E(a.t)+'</b><span class="h">'+E(a.h)+'</span><p>'+E(a.d)+'</p><span class="go">'+(a.k==='haraj'?'شوف التقييمات':'تابع')+' '+ic('next')+'</span></a>').join('')+'</div></div></section>'},
+expertise:()=>(D.content.expertise||[]).length?'<section class="sec xp" id="expertise"><div class="wrap"><div class="xbig rv"><span class="eyebrow">'+ic('check')+'من أنا</span><div class="num"><small>+</small><span data-count="'+E(D.content.years||'7')+'">'+E(D.content.years||'7')+'</span></div>'+'<h2>سنوات خبرة في التعقيب وتخليص المعاملات</h2><p class="lede">'+E(D.content.aboutText)+'</p></div><div class="xlist">'+D.content.expertise.map((x,i)=>'<div class="xi rv"><span>'+HZ.nf.format(i+1)+'</span><div><h3>'+E(x.t)+'</h3><p>'+E(x.d)+'</p></div></div>').join('')+'</div></div></section>':'',
+accounts:()=>{const L=accs();return '<section class="sec acc" id="accounts"><div class="wrap"><span class="eyebrow rv">'+ic('users')+'تابعني</span><h2 class="rv">حساباتي وقنواتي</h2><p class="lede rv">تابعني وخلك أول من يعرف أي تحديث يخص منشأتك.</p><div class="agrid"><a class="ac k-wa rv" href="'+wa('السلام عليكم يا حمزة')+'"><span class="ai2">'+ic('wa')+'</span><b>واتساب مباشر</b><span class="h">'+E(D.contact.phone)+'</span><p>كلمني مباشرة واستفسر عن أي معاملة</p><span class="go">ابدأ المحادثة '+ic('next')+'</span></a>'+L.map(a=>'<a class="ac k-'+E(a.k)+' rv" href="'+E(a.u)+'"><span class="ai2">'+ic(a.k==='tiktok'?'tiktok':a.k==='x'?'x':a.k==='haraj'?'haraj':a.k==='yt'?'yt':'wach')+'</span><b>'+E(a.t)+'</b><span class="h">'+E(a.h)+'</span><p>'+E(a.d)+'</p><span class="go">'+(a.k==='haraj'?'شوف التقييمات':'تابع')+' '+ic('next')+'</span></a>').join('')+'</div></div></section>'},
 storecta:()=>{const sv=items().filter(x=>x.type==='service').length,dg=items().filter(x=>x.type==='digital').length;return '<section class="sec scta" id="storecta"><div class="wrap"><div class="box rv"><div><h2>'+E(D.content.storeTitle||'المتجر')+'</h2><p>'+E(D.content.storeSub||'')+'</p><a class="btn gold" href="#store">ادخل المتجر</a></div><div class="sstats"><div><b data-count="'+sv+'">'+sv+'</b><span>خدمة حكومية</span></div><div><b data-count="'+dg+'">'+dg+'</b><span>أداة جاهزة</span></div><div><b>فوري</b><span>تسليم القوالب</span></div></div></div></div></section>'},
 
 hero:()=>{
@@ -673,13 +716,13 @@ digital:()=>{
  '<div class="pfoot"><span class="pr">'+priceHTML(x)+'</span><span class="pdl">'+ic('check')+'تسليم '+E(x.dur||'فوري')+'</span></div>'+
  '<div class="pact"><button class="btn gold" data-add="'+E(x.id)+'"><span>أضف للطلب</span></button><button class="btn ghost" data-open="'+E(x.id)+'">التفاصيل</button></div></div></article>'}).join('')+'</div>'+(D.settings.sampleNote?'<p class="note">الأسعار مبدئية وقابلة للتعديل.</p>':'')+'</div></section>';
 },
-how:()=>'<section class="sec" id="how"><div class="wrap"><h2>كيف نشتغل</h2><div class="steps">'+D.content.steps.map((s,i)=>'<div class="step rv"><i>'+HZ.nf.format(i+1)+'</i><h3>'+E(s.t)+'</h3><p>'+E(s.d)+'</p></div>').join('')+'</div></div></section>',
+how:()=>'<section class="sec" id="how"><div class="wrap">'+'<span class="eyebrow">'+ic('next')+'٣ خطوات بس</span>'+'<h2>كيف نشتغل</h2><div class="steps">'+D.content.steps.map((s,i)=>'<div class="step rv"><i>'+HZ.nf.format(i+1)+'</i><h3>'+E(s.t)+'</h3><p>'+E(s.d)+'</p></div>').join('')+'</div></div></section>',
 plans:()=>D.plans.length?'<section class="sec" id="plans" style="padding-top:0"><div class="wrap"><h2>باقات شهرية للمنشآت</h2><p class="lede">اشترك وخلّ معاملات منشأتك الشهرية علينا.</p><div class="plans">'+D.plans.map(p=>'<div class="plan'+(p.best?' best':'')+'">'+(p.best?'<span class="tag" style="align-self:flex-start">الأنسب لأغلب المنشآت</span>':'')+'<h3>'+E(p.name)+'</h3><div class="pp">'+HZ.nf.format(+p.price||0)+' <small>'+E(D.settings.currency)+' '+E(p.per)+'</small></div><ul>'+p.features.map(f=>'<li>'+ic('check')+E(f)+'</li>').join('')+'</ul><a class="btn'+(p.best?'':' line')+'" href="'+wa('أبي أشترك في باقة '+p.name)+'">اشترك عبر واتساب</a></div>').join('')+'</div></div></section>':'',
 reviews:()=>{
  const r=D.reviews.filter(x=>x.text);const ha=(D.content.accounts||[]).find(a=>a.k==='haraj');const h=HZ.safeUrl(ha?ha.u:D.contact.haraj);
  const avg=r.length?r.reduce((s,x)=>s+Math.max(1,Math.min(5,+x.stars||5)),0)/r.length:0;
  const st5=n=>'<span class="stars" aria-label="'+n+' من 5">'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>';
- return '<section class="sec rev" id="reviews"><div class="wrap"><div class="rhead rv"><div><h2>وش قالوا عملائي</h2><p class="lede">تقييمات حقيقية من عملاء خلصنا معاملاتهم.</p></div>'+(r.length?'<div class="rsum"><b>'+HZ.nf.format(Math.round(avg*10)/10)+'</b>'+st5(Math.round(avg))+'<span>'+HZ.nf.format(r.length)+' تقييم</span></div>':'')+'</div>'+
+ return '<section class="sec rev" id="reviews"><div class="wrap"><div class="rhead rv"><div>'+'<span class="eyebrow">'+ic('heart')+'الثقة أولًا</span>'+'<h2>وش قالوا عملائي</h2><p class="lede">تقييمات حقيقية من عملاء خلصنا معاملاتهم.</p></div>'+(r.length?'<div class="rsum"><b>'+HZ.nf.format(Math.round(avg*10)/10)+'</b>'+st5(Math.round(avg))+'<span>'+HZ.nf.format(r.length)+' تقييم</span></div>':'')+'</div>'+
  (r.length?'<div class="rgrid">'+r.map(x=>{const n=Math.max(1,Math.min(5,+x.stars||5));return '<figure class="rq rv">'+st5(n)+'<p>'+E(x.text)+'</p>'+(HZ.safeImg(x.img)?'<img src="'+E(HZ.safeImg(x.img))+'" alt="لقطة التقييم" loading="lazy">':'')+'<footer><span class="who"><b>'+E(x.name||'عميل')+'</b>'+(x.service?'<small>'+E(x.service)+'</small>':'')+'</span>'+(x.src==='حراج'?'<span class="vb">من حراج</span>':x.verified?'<span class="vb ok">✓ عميل موثّق</span>':'')+'</footer></figure>'}).join('')+'</div>':'')+
  '<div class="rtrust"><div class="hcard rv"><div class="hk"><span class="hi">'+ic('haraj')+'</span><span><b>تقييماتي في حراج</b><small>حساب موثّق بتعاملات حقيقية</small></span></div><p class="big">عملائي هم أفضل من يتكلم عني</p><span class="stars" aria-hidden="true">★★★★★</span><p>كل تقييم في حراج كتبه عميل بعد ما خلصنا معاملته. ادخل وشوفها بنفسك قبل ما تطلب.</p><div class="row">'+(h?'<a class="btn gold" href="'+E(h)+'" target="_blank" rel="noopener">شوف التقييمات في حراج</a>':'')+'<button class="btn line" type="button" data-go="track">قيّم تجربتك</button></div></div>'+
  '<div class="rpromise"><div class="rp rv"><span class="ri">'+ic('check')+'</span><div><b>السعر واضح قبل أي خطوة</b><span>نوضح لك الرسوم والأتعاب والمدة، وما نبدأ إلا بموافقتك.</span></div></div><div class="rp rv"><span class="ri">'+ic('shield')+'</span><div><b>ما نطلب كلمات مرورك</b><span>نشتغل عن طريق التفويض الرسمي، وما نطلب رموز التحقق أبدًا.</span></div></div><div class="rp rv"><span class="ri">'+ic('wa')+'</span><div><b>تتابع طلبك خطوة بخطوة</b><span>نحدثك على واتساب في كل مرحلة لين تخلص معاملتك.</span></div></div></div></div>'+'</div></section>';
@@ -691,7 +734,7 @@ learn:()=>{
  if(!L.length)return'';
  return '<section class="sec learn" id="learn"><div class="wrap"><h2>'+E(D.content.learnTitle)+'</h2><p class="lede">'+E(D.content.learnText)+'</p><div class="socials">'+L.map(l=>'<a href="'+E(l[2])+'">'+ic(l[0])+l[1]+'</a>').join('')+'</div></div></section>';
 },
-faq:()=>D.faq.length?'<section class="sec" id="faq"><div class="wrap"><h2>أسئلة تتكرر</h2><div class="faq">'+D.faq.map(f=>'<details><summary>'+E(f.q)+'</summary><p>'+E(f.a)+'</p></details>').join('')+'</div></div></section>':''
+faq:()=>D.faq.length?'<section class="sec" id="faq"><div class="wrap fqw"><div class="fqh">'+'<span class="eyebrow">'+ic('doc')+'قبل ما تطلب</span>'+'<h2>أسئلة تتكرر</h2><p class="lede">ما لقيت جوابك؟ اسألني مباشرة وأرد عليك.</p><a class="fqcta" href="'+wa('السلام عليكم، عندي سؤال')+'"><span class="ri">'+ic('wa')+'</span><span><b>اسألني على واتساب</b><small>'+E(D.contact.phone)+'</small></span>'+ic('prev')+'</a></div><div class="faq">'+D.faq.map(f=>'<details><summary>'+E(f.q)+'</summary><p>'+E(f.a)+'</p></details>').join('')+'</div></div></section>':''
 };
 const NAV={home:'الرئيسية',expertise:'خبراتي',accounts:'حساباتي',reviews:'التقييمات',store:'المتجر',services:'الخدمات',digital:'الأدوات الجاهزة'};
 const STORE_IDS=['store','services','digital','plans','rows'];
@@ -718,7 +761,7 @@ function render(){
 function renderFoot(){
  const c=D.contact,lg=HZ.safeImg(D.brand.logo);
  const soc=accs().map(a=>[a.t,a.u]);
- $('#foot').innerHTML='<div class="wrap"><div class="fg"><div><a class="brand" href="#home">'+(lg?'<span class="logo-tile"><img src="'+E(lg)+'" alt=""></span>':HZ.logoSVG())+'<span><b>'+E(D.brand.name)+'</b></span></a><p style="margin:14px 0 0;max-width:40ch">'+E(D.brand.tagline)+'. مكتب مستقل يساعدك في تجهيز ومتابعة معاملاتك، وليس جهة حكومية.</p>'+SBC()+'</div><div><h4>الموقع</h4>'+Object.keys(NAV).filter(k=>document.getElementById(k)).map(k=>'<a href="#'+k+'">'+NAV[k]+'</a>').join('')+'</div><div><h4>تابعنا</h4>'+soc.map(l=>'<a href="'+E(l[1])+'">'+l[0]+'</a>').join('')+'</div><div><h4>تواصل</h4><a href="'+wa()+'">واتساب: '+E(c.phone)+'</a>'+(c.email?'<span style="display:block;padding:4px 0">'+E(c.email)+'</span>':'')+'<a href="#" id="footTrack">تتبع طلبك</a></div></div><div class="warn">'+ic('warn')+'<span>لا تشارك كلمات المرور أو رموز التحقق مع أي أحد، حتى معنا. القبول النهائي لأي طلب يرجع للجهات المختصة.</span></div><div class="copy"><span>© '+new Date().getFullYear()+' '+E(D.brand.name)+'</span><a href="admin.html" style="display:inline-block;padding:12px 8px;opacity:.6">الإدارة</a></div></div>';
+ $('#foot').innerHTML='<div class="wrap"><div class="fg"><div><a class="brand" href="#home">'+(lg?'<span class="logo-tile"><img src="'+E(lg)+'" alt=""></span>':HZ.logoSVG())+'<span><b>'+E(D.brand.name)+'</b></span></a><p style="margin:14px 0 0;max-width:40ch">'+E(D.brand.tagline)+'. مكتب مستقل يساعدك في تجهيز ومتابعة معاملاتك، وليس جهة حكومية.</p>'+SBC()+'</div><div><h4>الموقع</h4>'+Object.keys(NAV).filter(k=>document.getElementById(k)).map(k=>'<a href="#'+k+'">'+NAV[k]+'</a>').join('')+'</div><div><h4>تابعنا</h4>'+soc.map(l=>'<a href="'+E(l[1])+'">'+l[0]+'</a>').join('')+'</div><div><h4>تواصل</h4><a href="'+wa()+'">واتساب: '+E(c.phone)+'</a>'+(c.email?'<span style="display:block;padding:4px 0">'+E(c.email)+'</span>':'')+'<a href="#" id="footTrack">تتبع طلبك</a></div></div><div class="warn">'+ic('warn')+'<span>لا تشارك كلمات المرور أو رموز التحقق مع أي أحد، حتى معنا. القبول النهائي لأي طلب يرجع للجهات المختصة.</span></div><div class="copy"><span>© '+new Date().getFullYear()+' '+E(D.brand.name)+'</span></div></div>';
  $('#footTrack').onclick=e=>{e.preventDefault();openTrack()};
 }
 
@@ -833,7 +876,7 @@ function payHTML(ord){
  (BANKOK()?'<div class="bank">'+(b.bank?row('البنك',b.bank):'')+(b.holder?row('اسم الحساب',b.holder):'')+row('الآيبان',b.iban,'iban',String(b.iban).replace(/\s/g,''))+row('المبلغ',String(+ord.due||0),'',String(+ord.due||0))+'</div>':'<p class="muted" style="margin:0">بيانات الحساب البنكي تصلك على واتساب الحين.</p><a class="btn" href="'+wa('السلام عليكم، أبي بيانات الحساب لتحويل مبلغ الطلب '+ord.no)+'">اطلب بيانات الحساب</a>')+
  '<div class="pstep"><i>٢</i><b>حوّل المبلغ من تطبيق بنكك</b></div>'+(b.note?'<p class="muted" style="margin:0;font-size:14px">'+E(b.note)+'</p>':'')+
  '<div class="pstep"><i>٣</i><b>أرفق إيصال التحويل</b></div>'+
- '<label class="drop" data-drop>'+ic('up')+'<b>اضغط وارفع صورة الإيصال</b><small>صورة أو PDF، أقل من ١٠ ميجا</small><input type="file" accept="image/*,application/pdf" hidden data-rcpt></label><p class="err" data-perr hidden></p><button type="button" class="btn gold" data-send disabled>أرسل الإيصال للتحقق</button>'+SBC()+'</div>';
+ '<label class="drop" data-drop>'+ic('up')+'<b>اضغط وارفع صورة الإيصال</b><small>صورة أو PDF، أقل من ٤ ميجا</small><input type="file" accept="image/*,application/pdf" hidden data-rcpt></label><p class="err" data-perr hidden></p><button type="button" class="btn gold" data-send disabled>أرسل الإيصال للتحقق</button>'+SBC()+'</div>';
 }
 function bindPay(root,ord,phone,done){
  const inp=root.querySelector('[data-rcpt]'),btn=root.querySelector('[data-send]'),drop=root.querySelector('[data-drop]'),er=root.querySelector('[data-perr]');
