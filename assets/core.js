@@ -88,6 +88,7 @@
   }
   const PX = {};
   const HZ = {
+    source,
     mode: 'local', FONTS, clone,
     esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
     safeUrl: u => /^https:\/\//.test(String(u || '')) ? String(u) : '',
