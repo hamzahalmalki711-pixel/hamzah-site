@@ -30,7 +30,7 @@ window.HZ_DEFAULT = {
     radius: 14
   },
   settings: {
-    vat: true,
+    vat: false,
     currency: "ر.س",
     announce: "نخدمك عن بُعد في كل مناطق المملكة",
     sampleNote: true,

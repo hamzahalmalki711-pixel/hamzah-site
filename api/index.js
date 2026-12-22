@@ -50,8 +50,20 @@ async function seedObj(v) {
     const n = JSON.stringify(s); await redis('SET', P + 'site', n); return n;
   } catch (e) { console.error('seed', e); return v; }
 }
+// يقفل ضريبة المبيعات في إعدادات المتجر مرة واحدة بطلب صاحب المتجر. بعدها التحكم من لوحة الإدارة عادي.
+let vatDone = false;
+async function vatOff(v) {
+  if (vatDone || v == null) return v;
+  try {
+    if (!(await redis('SET', P + 'vat-off:1', '1', 'NX'))) { vatDone = true; return v; }
+    vatDone = true; const s = JSON.parse(v);
+    if (!s.settings || !s.settings.vat) return v;
+    s.settings.vat = false;
+    const n = JSON.stringify(s); await redis('SET', P + 'site', n); return n;
+  } catch (e) { console.error('vat', e); return v; }
+}
 const HZ = {
-  get: async k => { let v = await redis('GET', P + k); if (k === 'site') v = await seedObj(v); return v == null && k === 'site' ? (defaults() === 'null' ? null : defaults()) : v; },
+  get: async k => { let v = await redis('GET', P + k); if (k === 'site') v = await vatOff(await seedObj(v)); return v == null && k === 'site' ? (defaults() === 'null' ? null : defaults()) : v; },
   put: (k, v, o) => {
     if (v instanceof ArrayBuffer || ArrayBuffer.isView(v))     // small files (receipts, products) when Blob is not connected
       return redis('SET', P + k, JSON.stringify({ b64: Buffer.from(v instanceof ArrayBuffer ? v : v.buffer).toString('base64'), meta: (o && o.metadata) || {} }));
