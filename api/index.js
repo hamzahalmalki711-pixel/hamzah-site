@@ -3,10 +3,10 @@
 // Env: KV_REST_API_URL + KV_REST_API_TOKEN (or UPSTASH_REDIS_REST_URL/_TOKEN), BLOB_READ_WRITE_TOKEN, ADMIN_PASSWORD.
 import { put as blobPut } from '@vercel/blob';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import webpush from 'web-push';
 import * as site from '../cf/api/site.js';
-import * as login from '../cf/api/login.js';
 import * as orders from '../cf/api/orders.js';
 import * as receipt from '../cf/api/receipt.js';
 import * as files from '../cf/api/files.js';
@@ -15,8 +15,12 @@ import * as reviews from '../cf/api/reviews.js';
 import * as fin from '../cf/api/fin.js';
 import { makeObj, ITEM as OBJ_ITEM } from '../cf/api/_obj.js';
 
-const ROUTES = { site, login, orders, receipt, files, download, reviews, fin };
+const ROUTES = { site, orders, receipt, files, download, reviews, fin };
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+
+// IP of the visitor as Vercel reports it (Vercel sets these, so a visitor can't fake them)
+const ipOf = r => (r.headers.get('x-real-ip') || r.headers.get('x-vercel-forwarded-for') || (r.headers.get('x-forwarded-for') || '').split(',')[0] || 'x').trim();
+const sha256 = s => createHash("sha256").update(String(s)).digest("hex");
 
 /* ---------- Upstash Redis over REST ---------- */
 const R_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -114,18 +118,23 @@ const FILES = {
 const SESS_TTL = 60 * 60 * 24 * 30;   // 30 days
 const newId = () => [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join('');
 const safeEq = (a, b) => { a = String(a || ''); b = String(b || ''); let r = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) r |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0); return r === 0; };
-async function adminOk(request) {
-  const k = request.headers.get('x-admin-key') || '';
-  if (!k || !process.env.ADMIN_PASSWORD) return false;
-  if (safeEq(k, process.env.ADMIN_PASSWORD)) return true;
-  if (/^[a-f0-9]{48}$/.test(k)) return !!(await redis('GET', P + 'sess:' + k));
+// Admin sessions: only a random token from /api/session opens the admin data. The token is kept in storage
+// as a SHA-256 hash, so a leaked database copy can't be used to sign in. The raw password works only at /api/session.
+async function sessOk(k) {
+  if (!/^[a-f0-9]{48}$/.test(k) || !process.env.ADMIN_PASSWORD) return false;
+  if (await redis('GET', P + 'sh:' + sha256(k))) return true;
+  if (await redis('GET', P + 'sess:' + k)) {               // older plain-text session: move it to the hashed form
+    await redis('SET', P + 'sh:' + sha256(k), '1', 'EX', String(SESS_TTL)); await redis('DEL', P + 'sess:' + k); return true;
+  }
   return false;
 }
-// a valid session token is swapped for the password before the shared handlers check it
+const adminOk = request => sessOk(request.headers.get('x-admin-key') || '');
+// a valid session token is swapped for the password before the shared handlers check it; anything else is removed
 async function withAdmin(request) {
-  const k = request.headers.get('x-admin-key') || '';
-  if (!/^[a-f0-9]{48}$/.test(k) || !(await redis('GET', P + 'sess:' + k))) return request;
-  const h = new Headers(request.headers); h.set('x-admin-key', process.env.ADMIN_PASSWORD);
+  const k = request.headers.get('x-admin-key');
+  if (k == null) return request;
+  const h = new Headers(request.headers);
+  if (await sessOk(k)) h.set('x-admin-key', process.env.ADMIN_PASSWORD); else h.delete('x-admin-key');
   return new Request(request, { headers: h });
 }
 
@@ -160,13 +169,13 @@ async function sessionRoute(request) {
     let key = ''; try { key = (await request.json()).key; } catch {}
     if (!process.env.ADMIN_PASSWORD) return json({ error: 'ADMIN_PASSWORD is not set' }, 500);
     if (!safeEq(key, process.env.ADMIN_PASSWORD)) { await new Promise(r => setTimeout(r, 600)); return json({ error: 'wrong password' }, 401); }
-    const t = newId(); await redis('SET', P + 'sess:' + t, '1', 'EX', String(SESS_TTL));
-    const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'x'; await redis('DEL', P + 'rl:' + ip);
+    const t = newId(); await redis('SET', P + 'sh:' + sha256(t), '1', 'EX', String(SESS_TTL));
+    await redis('DEL', P + 'rl:' + ipOf(request));
     return json({ token: t, days: 30 });
   }
   if (request.method === 'DELETE') {        // sign out on this device
     const k = request.headers.get('x-admin-key') || '';
-    if (/^[a-f0-9]{48}$/.test(k)) await redis('DEL', P + 'sess:' + k);
+    if (/^[a-f0-9]{48}$/.test(k)) { await redis('DEL', P + 'sh:' + sha256(k)); await redis('DEL', P + 'sess:' + k); }
     return json({ ok: true });
   }
   if (request.method === 'GET') return (await adminOk(request)) ? json({ ok: true }) : json({ error: 'unauthorized' }, 401);
@@ -190,10 +199,15 @@ async function pushRoute(request) {
 
 // Simple brute-force guard for the admin password: 8 wrong tries per IP in 15 minutes.
 async function loginGuard(request) {
-  const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'x';
-  const k = P + 'rl:' + ip;
+  const k = P + 'rl:' + ipOf(request);
   const n = await redis('INCR', k); if (n === 1) await redis('EXPIRE', k, '900');
-  return n > 8;
+  const g = await redis('INCR', P + 'rl:all'); if (g === 1) await redis('EXPIRE', P + 'rl:all', '3600');   // all IPs together: 60 tries an hour
+  return n > 8 || g > 60;
+}
+// Generic per-IP limit for public endpoints
+async function limited(key, max, ttl) {
+  const k = P + 'rl:' + key, n = await redis('INCR', k); if (n === 1) await redis('EXPIRE', k, String(ttl));
+  return n > max;
 }
 
 
@@ -250,8 +264,7 @@ async function cronRoute(request) {
 const lkey = p => { const d = String(p || '').replace(/\D/g, '').replace(/^00/, '').replace(/^966/, '').replace(/^0/, ''); return /^5\d{8}$/.test(d) ? '0' + d : ''; };
 async function leadRoute(request) {
   if (request.method === 'POST') {
-    const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'x';
-    const rk = P + 'rl:lead:' + ip; const n = await redis('INCR', rk); if (n === 1) await redis('EXPIRE', rk, '3600');
+    const rk = P + 'rl:lead:' + ipOf(request); const n = await redis('INCR', rk); if (n === 1) await redis('EXPIRE', rk, '3600');
     if (n > 20) return json({ error: 'too many' }, 429);
     let b = {}; try { b = await request.json(); } catch {}
     const k = lkey(b.phone); if (!k) return json({ error: 'bad phone' }, 400);
@@ -278,6 +291,23 @@ async function handle(request) {
   const url = new URL(request.url);
   const parts = url.pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean);
   const name = parts[0] || '';
+  const M = request.method;
+  // CSRF: a browser sends Origin with every cross-site write. Writes from another site are refused.
+  if (M !== 'GET' && M !== 'HEAD') {
+    const o = request.headers.get('origin');
+    if (o) { let h = ''; try { h = new URL(o).host; } catch {} if (h !== (request.headers.get('x-forwarded-host') || request.headers.get('host') || url.host)) return json({ error: 'forbidden' }, 403); }
+  }
+  // An admin header that isn't a live session token counts as a wrong password try.
+  const ak = request.headers.get('x-admin-key');
+  if (ak != null && name !== 'session' && !(await sessOk(ak))) { if (await loginGuard(request)) return json({ error: 'محاولات كثيرة، جرّب بعد ١٥ دقيقة' }, 429); }
+  const ip = ipOf(request);
+  // Customer lookups by order number: slow down guessing
+  const look = (name === 'orders' && M === 'GET' && url.searchParams.get('no')) || name === 'receipt' || name === 'download' || (name === 'reviews' && M === 'POST');
+  if (look) {
+    if (+(await redis('GET', P + 'rl:miss:' + ip) || 0) >= 20) return json({ error: 'محاولات كثيرة، جرّب بعد ساعة' }, 429);
+    if (await limited('look:' + ip, 60, 600)) return json({ error: 'طلبات كثيرة، جرّب بعد شوي' }, 429);
+  }
+  if (name === 'orders' && M === 'POST' && await limited('ord:' + ip, 10, 3600)) return json({ error: 'طلبات كثيرة، جرّب بعد ساعة' }, 429);
   if (name === 'wa') return json({ configured: false, connected: false, chats: [], messages: [], now: Date.now() });
   if (name === 'obj') { try { return await obj(request, parts[1] || ''); } catch (e) { console.error(e); return json({ error: 'خطأ في الخادم، حاول مرة ثانية' }, 500); } }
   if (name === 'session') return sessionRoute(request);
@@ -290,7 +320,6 @@ async function handle(request) {
   const m = request.method.charAt(0) + request.method.slice(1).toLowerCase();
   const fn = mod['onRequest' + m];
   if (!fn) return json({ error: 'method not allowed' }, 405);
-  if (name === 'login' && await loginGuard(request)) return json({ error: 'محاولات كثيرة، جرّب بعد ١٥ دقيقة' }, 429);
   let ordPhone = ''; if (name === 'orders' && request.method === 'POST') { try { ordPhone = (await request.clone().json()).phone || ''; } catch {} }
   request = await withAdmin(request);
   const env = { HZ, ORD, FILES: process.env.BLOB_READ_WRITE_TOKEN ? FILES : undefined, ADMIN_PASSWORD: process.env.ADMIN_PASSWORD };
@@ -309,7 +338,7 @@ async function handle(request) {
       const no = new URL(request.url).searchParams.get('no') || '';
       await notifyAdmins({ title: 'إيصال تحويل جديد ' + no.toUpperCase(), body: 'افتحه وراجع الحوالة واعتمد الطلب.', url: '/admin#orders', tag: 'r-' + no });
     }
-    if (name === 'login' && res.status === 200) { const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'x'; await redis('DEL', P + 'rl:' + ip); }
+    if (look && res.status === 404) { const n = await redis('INCR', P + 'rl:miss:' + ip); if (n === 1) await redis('EXPIRE', P + 'rl:miss:' + ip, '3600'); }
     return res;
   } catch (e) {
     console.error(e);

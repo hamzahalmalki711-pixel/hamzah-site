@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@vercel/blob": "1.1.1",
+    "@vercel/blob": "3.0.1",
     "web-push": "3.6.7"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

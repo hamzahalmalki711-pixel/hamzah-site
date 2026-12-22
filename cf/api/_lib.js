@@ -165,12 +165,17 @@ export async function readFile(env, fid) {
   }
   return null;
 }
-export const fileResponse = (f, name, inline) => new Response(f.body, {
-  headers: {
-    'content-type': f.type, 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff',
-    'content-disposition': (inline ? 'inline' : 'attachment') + "; filename*=UTF-8''" + encodeURIComponent(name || 'file')
-  }
-});
+// Files open in the browser only when they are pictures or PDFs; anything else downloads, and pictures run in a sandbox
+export const fileResponse = (f, name, inline) => {
+  const img = /^image\/(png|jpe?g|webp|gif|heic|heif)$/.test(f.type), pdf = f.type === 'application/pdf';
+  const show = inline && (img || pdf);
+  const h = {
+    'content-type': show ? f.type : (img || pdf ? f.type : 'application/octet-stream'), 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff',
+    'content-disposition': (show ? 'inline' : 'attachment') + "; filename*=UTF-8''" + encodeURIComponent(name || 'file')
+  };
+  if (!pdf) h['content-security-policy'] = "sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'";
+  return new Response(f.body, { headers: h });
+};
 
 /* ---------- WhatsApp inbox (D1) ---------- */
 // Meta Cloud API by default. WA_API_BASE + WA_API_KEY_HEADER let a Meta partner's Cloud API endpoint be used instead.

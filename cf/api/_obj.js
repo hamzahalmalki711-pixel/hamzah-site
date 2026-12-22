@@ -14,7 +14,7 @@ export function makeObj({ redis, P, json, ORD }) {
   const eq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
   const sha = s => createHash('sha256').update(s).digest('hex');
   const phoneOf = p => { const d = String(p || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g, '').replace(/^00/, '').replace(/^966/, '').replace(/^0/, ''); return /^5\d{8}$/.test(d) ? '0' + d : ''; };
-  const ipOf = r => (r.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'x';
+  const ipOf = r => (r.headers.get('x-real-ip') || r.headers.get('x-vercel-forwarded-for') || (r.headers.get('x-forwarded-for') || '').split(',')[0] || 'x').trim();
   const getU = async ph => { const v = await redis('GET', K + 'u:' + ph); return v ? JSON.parse(v) : null; };
   const putU = u => redis('SET', K + 'u:' + u.phone, JSON.stringify(u));
   const hit = async (key, max, ttl) => { const k = K + 'rl:' + key, n = await redis('INCR', k); if (n === 1) await redis('EXPIRE', k, String(ttl)); return n > max; };
