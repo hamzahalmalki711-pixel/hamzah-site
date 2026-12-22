@@ -62,8 +62,21 @@ async function vatOff(v) {
     const n = JSON.stringify(s); await redis('SET', P + 'site', n); return n;
   } catch (e) { console.error('vat', e); return v; }
 }
+// يحدّث أسئلة صفحة المنصة مرة واحدة، وفقط إذا كانت بالنص القديم (ما عدّلها صاحب المتجر).
+let qaDone = false;
+async function qaNew(v) {
+  if (qaDone || v == null) return v;
+  try {
+    const d = JSON.parse(defaults()), it = d && d.items.find(x => x.id === OBJ_ITEM); if (!it) return v;
+    if (!(await redis('SET', P + 'obj:qa2', '1', 'NX'))) { qaDone = true; return v; }
+    qaDone = true; const s = JSON.parse(v), o = (s.items || []).find(x => x.id === OBJ_ITEM);
+    if (!o || !Array.isArray(o.qa) || !o.qa[0] || o.qa[0].q !== 'هل قبول الاعتراض مضمون؟') return v;
+    o.qa = it.qa; o.fine = it.fine;
+    const n = JSON.stringify(s); await redis('SET', P + 'site', n); return n;
+  } catch (e) { console.error('qa', e); return v; }
+}
 const HZ = {
-  get: async k => { let v = await redis('GET', P + k); if (k === 'site') v = await vatOff(await seedObj(v)); return v == null && k === 'site' ? (defaults() === 'null' ? null : defaults()) : v; },
+  get: async k => { let v = await redis('GET', P + k); if (k === 'site') v = await qaNew(await vatOff(await seedObj(v))); return v == null && k === 'site' ? (defaults() === 'null' ? null : defaults()) : v; },
   put: (k, v, o) => {
     if (v instanceof ArrayBuffer || ArrayBuffer.isView(v))     // small files (receipts, products) when Blob is not connected
       return redis('SET', P + k, JSON.stringify({ b64: Buffer.from(v instanceof ArrayBuffer ? v : v.buffer).toString('base64'), meta: (o && o.metadata) || {} }));
