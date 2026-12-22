@@ -160,7 +160,7 @@ async function handle(request) {
   const url = new URL(request.url);
   const parts = url.pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean);
   const name = parts[0] || '';
-  if (name === 'wa') return json({ configured: false });
+  if (name === 'wa') return json({ configured: false, connected: false, chats: [], messages: [], now: Date.now() });
   if (name === 'session') return sessionRoute(request);
   if (name === 'push') return pushRoute(request);
   const mod = ROUTES[name];
