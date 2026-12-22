@@ -16,7 +16,12 @@
 <meta property="og:url" content="/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
-<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<link rel="apple-touch-icon" href="/assets/app/apple-180.png">
+<link rel="manifest" href="/store.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="متجر حمزة">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#123d32">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link id="hzfonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
@@ -773,6 +778,7 @@ function route(){
  const h=decodeURIComponent(location.hash.slice(1));
  const tm=h.match(/^track-(H-\d+)-([a-f0-9]{12,}|\d{4})$/i);
  if(tm){showPage(st.page||'home');history.replaceState(null,'',location.pathname+'#home');openTrack(tm[1].toUpperCase(),tm[2]);return}
+ if(h==='track'){showPage(st.page||'home');history.replaceState(null,'',location.pathname+location.search+'#home');openTrack();return}
  const el=h&&document.getElementById(h);
  const p=el?(el.closest('.page')||{dataset:{page:'home'}}).dataset.page:'home';
  if(st.page!==p){showPage(p);reveal();window.scrollTo(0,0)}

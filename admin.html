@@ -744,7 +744,7 @@ document.addEventListener('click',async e=>{
 });
 
 /* ================= MARKETING VIEW ================= */
-const SRCN={direct:'مباشر',tiktok:'تيك توك',whatsapp:'واتساب',haraj:'حراج',x:'إكس',snap:'سناب',instagram:'إنستقرام',google:'قوقل',ads:'إعلان ممول',mirsal:'مرسال',manual:'إضافة يدوية',import:'استيراد'};
+const SRCN={direct:'مباشر',tiktok:'تيك توك',whatsapp:'واتساب',haraj:'حراج',x:'إكس',snap:'سناب',instagram:'إنستقرام',google:'قوقل',ads:'إعلان ممول',mirsal:'مرسال',app:'تطبيق المتجر',manual:'إضافة يدوية',import:'استيراد'};
 const srcName=s=>{const[a,c]=String(s||'direct').split('/');return (SRCN[a]||a)+(c?' · '+c:'')};
 const siteBase=()=>{const d=(D.settings.domain||'').trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');return d?'https://'+d:(/^https:/.test(location.origin)&&!/claude|localhost|127\.0/.test(location.host)?location.origin:'https://hamzahe.com')};
 const oVal=o=>+o.due||+o.total||0;
