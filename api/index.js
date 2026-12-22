@@ -194,12 +194,41 @@ async function cronRoute(request) {
   const due = (crm.fu || []).filter(x => !x.done && (x.snooze || x.due) && (x.snooze || x.due) <= day);
   const late = due.filter(x => (x.snooze || x.due) < day).length;
   let waiting = 0; try { waiting = ((await redis('HVALS', P + 'orders')) || []).map(v => { try { return JSON.parse(v); } catch { return {}; } }).filter(o => o.status === 'pay' && !(A['ord:' + o.no] || {}).done).length; } catch {}
+  let leads = 0; try { leads = ((await redis('HVALS', P + 'leads')) || []).map(v => { try { return JSON.parse(v); } catch { return {}; } }).filter(l => Date.now() - l.at < 7 * 864e5 && !(A['lead:' + l.k] || {}).done).length; } catch {}
+  waiting += leads;
   const n = due.length;
   if (!n && !waiting) return json({ ok: true, sent: false });
   const names = due.slice(0, 3).map(x => x.name || x.phone).join('، ');
   await notifyAdmins({ title: n ? 'متابعات اليوم: ' + n : 'عملاء بانتظار التحويل', url: '/admin#fu', tag: 'fu-day',
     body: (n ? (late ? late + ' متأخرة · ' : '') + names + (n > 3 ? ' وغيرهم' : '') : '') + (waiting ? (n ? '\n' : '') + waiting + ' طلب بانتظار التحويل' : '') + '\nالرسائل جاهزة، افتح واضغط إرسال.' });
   return json({ ok: true, sent: true, due: n, waiting });
+}
+
+
+/* ---------- unfinished orders (leads): the checkout sends name + phone + cart once a valid phone is typed ---------- */
+const lkey = p => { const d = String(p || '').replace(/\D/g, '').replace(/^00/, '').replace(/^966/, '').replace(/^0/, ''); return /^5\d{8}$/.test(d) ? '0' + d : ''; };
+async function leadRoute(request) {
+  if (request.method === 'POST') {
+    const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'x';
+    const rk = P + 'rl:lead:' + ip; const n = await redis('INCR', rk); if (n === 1) await redis('EXPIRE', rk, '3600');
+    if (n > 20) return json({ error: 'too many' }, 429);
+    let b = {}; try { b = await request.json(); } catch {}
+    const k = lkey(b.phone); if (!k) return json({ error: 'bad phone' }, 400);
+    const items = (Array.isArray(b.items) ? b.items : []).slice(0, 20).map(x => ({ id: String(x && x.id || '').replace(/[^\w-]/g, '').slice(0, 40), qty: Math.max(1, Math.min(50, parseInt(x && x.qty) || 1)) })).filter(x => x.id);
+    if (!items.length) return json({ error: 'empty' }, 400);
+    const old = await redis('HGET', P + 'leads', k); let first = Date.now(); try { if (old) first = JSON.parse(old).first || first; } catch {}
+    await redis('HSET', P + 'leads', k, JSON.stringify({ k, name: String(b.name || '').slice(0, 60), phone: k, items, src: String(b.src || '').replace(/[^\w\-/\u0600-\u06FF]/g, '').slice(0, 40), at: Date.now(), first }));
+    return json({ ok: true });
+  }
+  if (!(await adminOk(request))) return json({ error: 'unauthorized' }, 401);
+  if (request.method === 'GET') {
+    const v = (await redis('HVALS', P + 'leads')) || []; const now = Date.now(), L = [];
+    for (const x of v) { try { const j = JSON.parse(x); if (now - j.at < 30 * 864e5) L.push(j); else await redis('HDEL', P + 'leads', j.k); } catch {} }
+    let won = 0; try { won = +(await redis('GET', P + 'leads:won')) || 0; } catch {}
+    return json({ leads: L.sort((a, b) => b.at - a.at), won });
+  }
+  if (request.method === 'DELETE') { const k = lkey(new URL(request.url).searchParams.get('k')); if (k) await redis('HDEL', P + 'leads', k); return json({ ok: true }); }
+  return json({ error: 'method not allowed' }, 405);
 }
 
 async function handle(request) {
@@ -212,18 +241,21 @@ async function handle(request) {
   if (name === 'push') return pushRoute(request);
   if (name === 'advisor') return advisorRoute(request);
   if (name === 'cron') return cronRoute(request);
+  if (name === 'lead') return leadRoute(request);
   const mod = ROUTES[name];
   if (!mod || parts.length > 1) return json({ error: 'غير متاح' }, 404);
   const m = request.method.charAt(0) + request.method.slice(1).toLowerCase();
   const fn = mod['onRequest' + m];
   if (!fn) return json({ error: 'method not allowed' }, 405);
   if (name === 'login' && await loginGuard(request)) return json({ error: 'محاولات كثيرة، جرّب بعد ١٥ دقيقة' }, 429);
+  let ordPhone = ''; if (name === 'orders' && request.method === 'POST') { try { ordPhone = (await request.clone().json()).phone || ''; } catch {} }
   request = await withAdmin(request);
   const env = { HZ, ORD, FILES: process.env.BLOB_READ_WRITE_TOKEN ? FILES : undefined, ADMIN_PASSWORD: process.env.ADMIN_PASSWORD };
   try {
     const res = await fn({ request, env, waitUntil: p => { Promise.resolve(p).catch(() => {}); } });
     if (name === 'orders' && request.method === 'POST' && res.status === 201) {
       const o = (await res.clone().json()).order || {};
+      try { const lk = lkey(ordPhone); if (lk && await redis('HDEL', P + 'leads', lk)) await redis('INCR', P + 'leads:won'); } catch {}
       await notifyAdmins({ title: 'طلب جديد ' + (o.no || ''), body: (o.items || []).map(l => l.name).join('، ').slice(0, 90) + (o.due ? ' · ' + money(o.due) : ''), url: '/admin#orders', tag: 'o-' + o.no });
     }
     if (name === 'receipt' && res.status === 200) {
