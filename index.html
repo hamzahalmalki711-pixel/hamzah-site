@@ -580,10 +580,15 @@ body.noai .fab .ai,body.noai .tease{display:none!important}
 @media (max-width:860px){.rtrust{grid-template-columns:1fr}}
 .mimg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center 30%}
 
-/* تقييمات حراج */
-.harajrev{margin-top:30px}.harajrev h3{font:700 21px var(--fd);margin:0 0 16px}
-.hmore{margin-top:14px;text-align:center}.hmore summary{list-style:none;display:inline-flex;cursor:pointer}.hmore summary::-webkit-details-marker{display:none}
-.hmore[open] summary{margin-bottom:16px}.hmore .rgrid{text-align:start}
+/* تقييمات حراج + سحب بالعرض */
+.harajrev{margin-top:30px}.hhead{display:flex;justify-content:space-between;align-items:center;gap:12px}.hhead h3{font:700 21px var(--fd);margin:0}
+.hhint{margin:4px 0 0;color:var(--mute);font-size:14px}
+.harrows{display:none;gap:8px}.harrows button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+@media (hover:hover){.harrows{display:flex}}
+#reviews .rgrid{columns:auto;display:flex;align-items:stretch;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding:4px 2px 14px;margin-top:16px;scrollbar-width:thin}
+#reviews .rgrid>.rq{flex:0 0 min(82%,330px);margin:0;scroll-snap-align:start;display:flex;flex-direction:column}
+#reviews .rgrid>.rq footer{margin-top:auto}
+#reviews .rgrid>.rq .vb{white-space:nowrap}
 
 /* ===== polish v3 (ui-ux-pro-max) ===== */
 :root{--mute:color-mix(in srgb,var(--ink) 74%,var(--paper))}
@@ -637,7 +642,7 @@ body.noai .fab .ai,body.noai .tease{display:none!important}
 
 <script>window.HZ_STATIC=true</script>
 <script src="assets/data.js?v=7"></script>
-<script src="assets/haraj.js"></script>
+<script src="assets/haraj.js?v=2"></script>
 <script src="assets/core.js?v=7"></script>
 <script>
 {
@@ -739,7 +744,7 @@ reviews:()=>{
  const st5=n=>'<span class="stars" aria-label="'+n+' من 5">'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>';
  return '<section class="sec rev" id="reviews"><div class="wrap"><div class="rhead rv"><div>'+'<span class="eyebrow">'+ic('heart')+'الثقة أولًا</span>'+'<h2>وش قالوا عملائي</h2><p class="lede">تقييمات حقيقية من عملاء خلصنا معاملاتهم.</p></div>'+(r.length?'<div class="rsum"><b>'+HZ.nf.format(Math.round(avg*10)/10)+'</b>'+st5(Math.round(avg))+'<span>'+HZ.nf.format(r.length)+' تقييم</span></div>':'')+'</div>'+
  (r.length?'<div class="rgrid">'+r.map(x=>{const n=Math.max(1,Math.min(5,+x.stars||5));return '<figure class="rq rv">'+st5(n)+'<p>'+E(x.text)+'</p>'+(HZ.safeImg(x.img)?'<img src="'+E(HZ.safeImg(x.img))+'" alt="لقطة التقييم" loading="lazy">':'')+'<footer><span class="who"><b>'+E(x.name||'عميل')+'</b>'+(x.service?'<small>'+E(x.service)+'</small>':'')+'</span>'+(x.src==='حراج'?'<span class="vb">من حراج</span>':x.verified?'<span class="vb ok">✓ عميل موثّق</span>':'')+'</footer></figure>'}).join('')+'</div>':'')+
- (()=>{const H=window.HZ_HARAJ||[];if(!H.length)return'';const card=x=>'<figure class="rq"><p>'+E(x[2])+'</p><footer><span class="who"><b>'+E(x[0])+'</b><small dir="ltr">'+E(x[1])+'</small></span><span class="vb">من حراج</span></footer></figure>';return '<div class="harajrev"><h3>من تقييمات عملائي في حراج ('+HZ.nf.format(H.length)+')</h3><div class="rgrid">'+H.slice(0,6).map(card).join('')+'</div><details class="hmore"><summary class="btn line">عرض كل التقييمات</summary><div class="rgrid">'+H.slice(6).map(card).join('')+'</div></details></div>'})()+
+ (()=>{const H=window.HZ_HARAJ||[];if(!H.length)return'';const card=x=>'<figure class="rq"><p>'+E(x[2])+'</p><footer><span class="who"><b>'+E(x[0])+'</b><small dir="ltr">'+E(x[1])+'</small></span><span class="vb">من حراج</span></footer></figure>';return '<div class="harajrev"><div class="hhead"><h3>من تقييمات عملائي في حراج ('+HZ.nf.format(H.length)+')</h3><span class="harrows"><button type="button" data-slide="-1" aria-label="السابق">→</button><button type="button" data-slide="1" aria-label="التالي">←</button></span></div><p class="hhint">اسحب لليمين عشان تشوف الباقي</p><div class="rgrid" tabindex="0">'+H.map(card).join('')+'</div></div>'})()+
  '<div class="rtrust"><div class="hcard rv"><div class="hk"><span class="hi">'+ic('haraj')+'</span><span><b>تقييماتي في حراج</b><small>حساب موثّق بتعاملات حقيقية</small></span></div><p class="big">عملائي هم أفضل من يتكلم عني</p><span class="stars" aria-hidden="true">★★★★★</span><p>كل تقييم في حراج كتبه عميل بعد ما خلصنا معاملته. ادخل وشوفها بنفسك قبل ما تطلب.</p><div class="row">'+(h?'<a class="btn gold" href="'+E(h)+'" target="_blank" rel="noopener">شوف التقييمات في حراج</a>':'')+'<button class="btn line" type="button" data-go="track">قيّم تجربتك</button></div></div>'+
  '<div class="rpromise"><div class="rp rv"><span class="ri">'+ic('check')+'</span><div><b>السعر واضح قبل أي خطوة</b><span>نوضح لك الرسوم والأتعاب والمدة، وما نبدأ إلا بموافقتك.</span></div></div><div class="rp rv"><span class="ri">'+ic('shield')+'</span><div><b>ما نطلب كلمات مرورك</b><span>نشتغل عن طريق التفويض الرسمي، وما نطلب رموز التحقق أبدًا.</span></div></div><div class="rp rv"><span class="ri">'+ic('wa')+'</span><div><b>تتابع طلبك خطوة بخطوة</b><span>نحدثك على واتساب في كل مرحلة لين تخلص معاملتك.</span></div></div></div></div>'+'</div></section>';
 },

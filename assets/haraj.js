@@ -47,3 +47,8 @@ window.HZ_HARAJ = [
 ["alq00","2023/04/03","انجاز وسرعة واتقان مشاء الله"],
 ["أبو أحمد","2023/04/02","ماشاء الله تبارك الله ثقه وسرعه في الإنجاز وأنصح بالتعامل معه ويستحق الـ 5 نجوم"]
 ];
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-slide]'); if (!b) return;
+  const row = b.closest('.harajrev').querySelector('.rgrid');
+  row.scrollBy({ left: -b.dataset.slide * row.clientWidth * 0.85, behavior: 'smooth' });
+});
